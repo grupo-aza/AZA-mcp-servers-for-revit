@@ -1,3 +1,4 @@
+using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
 using RevitMCPCommandSet.Models.Common;
 using RevitMCPCommandSet.Utils;
@@ -48,6 +49,8 @@ namespace RevitMCPCommandSet.Services
                 systemTypes.AddRange(new FilteredElementCollector(doc).OfClass(typeof(RoofType)).Cast<ElementType>());
                 systemTypes.AddRange(new FilteredElementCollector(doc).OfClass(typeof(CeilingType)).Cast<ElementType>());
                 systemTypes.AddRange(new FilteredElementCollector(doc).OfClass(typeof(CurtainSystemType)).Cast<ElementType>());
+                systemTypes.AddRange(new FilteredElementCollector(doc).OfClass(typeof(StairsType)).Cast<ElementType>());
+                systemTypes.AddRange(new FilteredElementCollector(doc).OfClass(typeof(RailingType)).Cast<ElementType>());
                 // 合并结果
                 var allElements = familySymbols
                     .Cast<ElementType>()

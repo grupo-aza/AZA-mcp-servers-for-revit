@@ -109,6 +109,21 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "create_stairs",
+      "description": "Criar escadas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_railings",
+      "description": "Criar guarda-corpos e corrimãos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "check_stairs",
+      "description": "Conferir escadas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "create_room_separators",
       "description": "Criar linhas de separação de ambiente",
       "assemblyPath": "RevitMCPCommandSet.dll"

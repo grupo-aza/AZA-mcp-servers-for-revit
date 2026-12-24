@@ -6,6 +6,7 @@ import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.j
 import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerChangeElementTypeTool } from "./change_element_type.js";
 import { registerCheckPipeNetworkTool } from "./check_pipe_network.js";
+import { registerCheckStairsTool } from "./check_stairs.js";
 import { registerChooseRevitTool } from "./choose_revit.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
@@ -21,11 +22,13 @@ import { registerCreateLineBasedElementTool } from "./create_line_based_element.
 import { registerCreateOpeningsTool } from "./create_openings.js";
 import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
 import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
+import { registerCreateRailingsTool } from "./create_railings.js";
 import { registerCreateRoomTool } from "./create_room.js";
 import { registerCreateRoomFloorsTool } from "./create_room_floors.js";
 import { registerCreateRoomSeparatorsTool } from "./create_room_separators.js";
 import { registerCreateScheduleTool } from "./create_schedule.js";
 import { registerCreateSheetsTool } from "./create_sheets.js";
+import { registerCreateStairsTool } from "./create_stairs.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
 import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_element.js";
 import { registerCreateTextNotesTool } from "./create_text_notes.js";
@@ -93,6 +96,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAnswerRevitDialogTool,
   registerChangeElementTypeTool,
   registerCheckPipeNetworkTool,
+  registerCheckStairsTool,
   registerChooseRevitTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
@@ -108,11 +112,13 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateOpeningsTool,
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
+  registerCreateRailingsTool,
   registerCreateRoomFloorsTool,
   registerCreateRoomSeparatorsTool,
   registerCreateRoomTool,
   registerCreateScheduleTool,
   registerCreateSheetsTool,
+  registerCreateStairsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
   registerCreateTextNotesTool,
@@ -189,11 +195,13 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateOpeningsTool,
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
+  registerCreateRailingsTool,
   registerCreateRoomFloorsTool,
   registerCreateRoomSeparatorsTool,
   registerCreateRoomTool,
   registerCreateScheduleTool,
   registerCreateSheetsTool,
+  registerCreateStairsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
   registerCreateTextNotesTool,
