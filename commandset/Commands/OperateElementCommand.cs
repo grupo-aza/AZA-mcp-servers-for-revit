@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPCommandSet.Models.Common;
 using RevitMCPCommandSet.Services;
@@ -19,6 +20,19 @@ namespace RevitMCPCommandSet.Commands
         /// 命令名称
         /// </summary>
         public override string CommandName => "operate_element";
+
+        protected override ModelAccess GetModelAccess(JObject parameters)
+        {
+            switch (parameters["data"]?["action"]?.Value<string>()?.ToLowerInvariant())
+            {
+                case "select":
+                    return ModelAccess.ReadOnly;
+                case "selectionbox":
+                    return ModelAccess.ChangesOpenView;
+                default:
+                    return ModelAccess.Changes;
+            }
+        }
 
         /// <summary>
         /// 构造函数

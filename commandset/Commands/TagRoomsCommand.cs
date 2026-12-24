@@ -1,6 +1,7 @@
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Services;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands
@@ -16,6 +17,8 @@ namespace RevitMCPCommandSet.Commands
         /// Command name - must match the MCP tool command name
         /// </summary>
         public override string CommandName => "tag_rooms";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// Constructor

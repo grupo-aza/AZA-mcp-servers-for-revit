@@ -1,4 +1,5 @@
 import * as net from "net";
+import { isDryRun } from "./dryRun.js";
 
 interface PendingRequest {
   resolve: (result: any) => void;
@@ -150,7 +151,18 @@ export class RevitClientConnection {
     this.pendingRequests.clear();
   }
 
-  public sendCommand(command: string, params: any = {}): Promise<any> {
+  public async sendCommand(command: string, params: any = {}): Promise<any> {
+    const dryRun = isDryRun();
+    const result = await this.send(dryRun ? `dry_run:${command}` : command, params);
+    if (dryRun && result?.modelChanges?.dryRun !== true) {
+      throw new Error(
+        "Revit didn't confirm that this was only a rehearsal. Ask the user to check the model and press Ctrl+Z if anything changed."
+      );
+    }
+    return result;
+  }
+
+  private send(command: string, params: any): Promise<any> {
     return new Promise((resolve, reject) => {
       // 生成请求ID
       const requestId = this.generateRequestId();

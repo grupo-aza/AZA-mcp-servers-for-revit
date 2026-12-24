@@ -1,5 +1,6 @@
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPCommandSet.Services.AnnotationComponents;
 
 namespace RevitMCPCommandSet.Commands.AnnotationComponents;
@@ -18,6 +19,8 @@ public class DimensionGridsCommand : RevitCommandBase
     private DimensionGridsEventHandler _handler => (DimensionGridsEventHandler)Handler;
 
     public override string CommandName => "dimension_grids";
+
+    protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
     public override object Execute(JObject parameters, string requestId)
     {

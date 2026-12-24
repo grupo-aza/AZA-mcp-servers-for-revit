@@ -147,6 +147,11 @@
       "commandName": "get_revit_status",
       "description": "Dizer qual janela ou comando está travando o Revit",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "undo_last_change",
+      "description": "Desfazer a última alteração feita pelo AZAMCP",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

@@ -2,6 +2,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Models.Common;
 using RevitMCPCommandSet.Services;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands.Delete
@@ -12,6 +13,8 @@ namespace RevitMCPCommandSet.Commands.Delete
         private DeleteElementEventHandler _handler => (DeleteElementEventHandler)Handler;
 
         public override string CommandName => "delete_element";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         public DeleteElementCommand(UIApplication uiApp)
             : base(new DeleteElementEventHandler(), uiApp)

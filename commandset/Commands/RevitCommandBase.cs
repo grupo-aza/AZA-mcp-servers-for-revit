@@ -1,5 +1,8 @@
 using System.Runtime.ExceptionServices;
 using Autodesk.Revit.UI;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPSDK.API.Interfaces;
@@ -18,12 +21,16 @@ namespace RevitMCPCommandSet.Commands
     /// Commands keep calling <c>Handler</c> and <c>RaiseAndWaitForCompletion</c> as before; both names are
     /// redeclared here so they bind to these versions.
     /// </summary>
-    public abstract class RevitCommandBase : ExternalEventCommandBase
+    public abstract class RevitCommandBase : ExternalEventCommandBase, IRevitCommand
     {
         // Long enough for a user who is just closing a dialog, short enough not to keep the AI guessing.
         private static readonly TimeSpan DialogPatience = TimeSpan.FromSeconds(3);
 
         private static volatile RunningCommand _running;
+
+        // Execute and RaiseAndWaitForCompletion run on the same connection thread, so this is the current request's.
+        [ThreadStatic]
+        private static ModelRequest _request;
 
         private readonly GatedEventHandler _gatedHandler;
 
@@ -48,6 +55,64 @@ namespace RevitMCPCommandSet.Commands
             _gatedHandler.Owner = this;
             RevitDialogs.Attach(uiApp);
         }
+
+        /// <summary>Tells the plugin that this command honours "dryRun"; it checks by name before rehearsing one.</summary>
+        public bool SupportsDryRun => true;
+
+        /// <summary>What this request does to the model. Override it in every command that changes something.</summary>
+        protected virtual ModelAccess GetModelAccess(JObject parameters) => ModelAccess.ReadOnly;
+
+        /// <summary>
+        /// Entry point the plugin calls. Runs the command's own Execute and adds what changed in the model,
+        /// as "modelChanges", to its result.
+        /// </summary>
+        object IRevitCommand.Execute(JObject parameters, string requestId)
+        {
+            var request = new ModelRequest
+            {
+                Access = GetModelAccess(parameters ?? new JObject()),
+                DryRun = parameters?["dryRun"]?.Value<bool?>() == true
+            };
+            if (request.DryRun && (request.Access == ModelAccess.ReadOnly || request.Access == ModelAccess.ChangesOpenView))
+            {
+                throw new InvalidOperationException(
+                    $"'{CommandName}' can't be rehearsed with these settings, so nothing was run. Call it without dryRun.");
+            }
+
+            _request = request;
+            try
+            {
+                object result = Execute(parameters, requestId);
+                if (request.DryRun && request.Report == null)
+                {
+                    request.Report = new ModelChangeReport { DryRun = true, Note = "The command ended before it reached the model." };
+                }
+
+                if (request.Report == null)
+                {
+                    return result;
+                }
+
+                JToken json = result == null ? JValue.CreateNull() : JToken.FromObject(result);
+                JObject response = json as JObject ?? new JObject { ["result"] = json };
+                response["modelChanges"] = JObject.FromObject(request.Report, CamelCase);
+                return response;
+            }
+            finally
+            {
+                _request = null;
+            }
+        }
+
+        private static readonly JsonSerializer CamelCase = new JsonSerializer
+        {
+            NullValueHandling = NullValueHandling.Ignore,
+            // Category names are data, so only property names change case.
+            ContractResolver = new DefaultContractResolver
+            {
+                NamingStrategy = new CamelCaseNamingStrategy { ProcessDictionaryKeys = false }
+            }
+        };
 
         /// <summary>
         /// The command's own handler, for setting its inputs and reading its results. Throws while an earlier
@@ -75,7 +140,7 @@ namespace RevitMCPCommandSet.Commands
         /// <returns>Always true; failures throw. Kept as bool so existing commands compile unchanged.</returns>
         protected new bool RaiseAndWaitForCompletion(int timeoutMilliseconds = 10000)
         {
-            RequestGate.Run run = _gatedHandler.Gate.Begin();
+            RequestGate.Run run = _gatedHandler.Gate.Begin(_request ?? new ModelRequest());
             Event.Raise();
 
             RevitDialogs.OpenDialog dialog = null;
@@ -135,7 +200,8 @@ namespace RevitMCPCommandSet.Commands
                 _running = new RunningCommand { Name = Owner.CommandName, StartedAt = DateTime.Now };
                 try
                 {
-                    ((IExternalEventHandler)Inner).Execute(app);
+                    ModelSession.Run(
+                        app, Owner.CommandName, (ModelRequest)run.Context, () => ((IExternalEventHandler)Inner).Execute(app));
                 }
                 catch (Exception ex)
                 {

@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPCommandSet.Models.Common;
 using RevitMCPCommandSet.Services;
@@ -14,6 +15,8 @@ namespace RevitMCPCommandSet.Commands
         /// 命令名称
         /// </summary>
         public override string CommandName => "create_surface_based_element";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// 构造函数

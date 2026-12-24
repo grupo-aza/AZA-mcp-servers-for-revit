@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPCommandSet.Services;
 
@@ -13,6 +14,8 @@ namespace RevitMCPCommandSet.Commands
         /// Command name
         /// </summary>
         public override string CommandName => "color_splash";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// Constructor

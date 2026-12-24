@@ -80,6 +80,7 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
 | `get_api_help` | Look up types and members in the running Revit version's API |
 | `get_revit_status` | Say which dialog or command is keeping Revit from answering |
+| `undo_last_change` | Undo AZAMCP's last change, if nothing else changed the model since |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |
 | `query_stored_data` | Query stored project and room data |
