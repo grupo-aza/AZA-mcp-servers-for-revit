@@ -119,6 +119,9 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `set_view_properties` | Change a view's name, scale, detail level, template, crop and visible categories |
 | `create_sheets` | Create sheets with a title block |
 | `place_views_on_sheet` | Put views and schedules on a sheet, or move them |
+| `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |
+| `change_element_type` | Swap elements to another type |
+| `join_elements` | Join or unjoin geometry, or set which element cuts the other |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |

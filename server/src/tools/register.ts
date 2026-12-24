@@ -3,6 +3,7 @@ import { addDryRunOption } from "../utils/dryRun.js";
 import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
+import { registerChangeElementTypeTool } from "./change_element_type.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
@@ -29,6 +30,7 @@ import { registerGetRevitStatusTool } from "./get_revit_status.js";
 import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
 import { registerGetViewImageTool } from "./get_view_image.js";
+import { registerJoinElementsTool } from "./join_elements.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerListViewsTool } from "./list_views.js";
 import { registerOperateElementTool } from "./operate_element.js";
@@ -42,6 +44,7 @@ import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
 import { registerTagAllWallsTool } from "./tag_all_walls.js";
+import { registerTransformElementsTool } from "./transform_elements.js";
 import { registerUndoLastChangeTool } from "./undo_last_change.js";
 
 // Listed by hand because a standalone executable has no tools folder to scan at runtime.
@@ -50,6 +53,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAIElementFilterTool,
   registerAnalyzeModelStatisticsTool,
   registerAnswerRevitDialogTool,
+  registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
   registerCreateDimensionsTool,
@@ -76,6 +80,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetScheduleDataTool,
   registerGetSelectedElementsTool,
   registerGetViewImageTool,
+  registerJoinElementsTool,
   registerListSchedulesTool,
   registerListViewsTool,
   registerOperateElementTool,
@@ -89,11 +94,13 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
+  registerTransformElementsTool,
   registerUndoLastChangeTool,
 ];
 
 /** Tools whose changes to the model can be rehearsed first. Their commands override GetModelAccess in the plugin. */
 export const rehearsableTools = new Set<(server: McpServer) => void>([
+  registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
   registerCreateDimensionsTool,
@@ -109,6 +116,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerJoinElementsTool,
   registerOperateElementTool,
   registerPlaceViewsOnSheetTool,
   registerSendCodeToRevitTool,
@@ -116,6 +124,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSetViewPropertiesTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
+  registerTransformElementsTool,
 ]);
 
 export function registerTools(server: McpServer) {
