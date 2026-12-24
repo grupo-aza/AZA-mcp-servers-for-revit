@@ -74,11 +74,18 @@ namespace RevitMCPCommandSet.Utils
             }
         }
 
-        /// <summary>What the dialogs said, to complete an error message. Empty when there were none.</summary>
-        public string DescribeDialogs() => Dialogs.Count == 0
-            ? ""
-            : " While it ran, Revit showed: " + string.Join(" | ", Dialogs.Select(d =>
-                $"{(string.IsNullOrWhiteSpace(d.Message) ? d.DialogId : d.Message)} (answered: {d.Answer ?? "left open for the user"})"));
+        /// <summary>Adds what Revit said to the error, because its own words usually name the cause.</summary>
+        public Exception Explain(Exception error)
+        {
+            List<string> said = Errors
+                .Where(e => !error.Message.Contains(e))
+                .Concat(Dialogs.Select(d =>
+                    $"{(string.IsNullOrWhiteSpace(d.Message) ? d.DialogId : d.Message)} (answered: {d.Answer ?? "left open for the user"})"))
+                .ToList();
+            return said.Count == 0
+                ? error
+                : new InvalidOperationException($"{error.Message} While it ran, Revit said: {string.Join(" | ", said)}", error);
+        }
 
         private static void OnFailuresProcessing(object sender, FailuresProcessingEventArgs e)
         {

@@ -231,7 +231,7 @@ namespace RevitMCPCommandSet.Commands
                 catch (Exception ex)
                 {
                     // Keep handler exceptions out of Revit; RaiseAndWaitForCompletion rethrows them to the caller.
-                    error = guard.Dialogs.Count == 0 ? ex : new InvalidOperationException(ex.Message + guard.DescribeDialogs(), ex);
+                    error = guard.Explain(ex);
                 }
                 finally
                 {
