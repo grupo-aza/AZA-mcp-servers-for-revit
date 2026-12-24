@@ -12,7 +12,7 @@ export function registerAnalyzeModelStatisticsTool(server: McpServer) {
         .boolean()
         .optional()
         .default(true)
-        .describe("Whether to include detailed breakdown by family and type within each category. Defaults to true."),
+        .describe("Whether to list the families and types within each category. When false, only their counts are returned. Defaults to true."),
     },
     async (args, extra) => {
       const params = {

@@ -41,7 +41,7 @@ namespace RevitMCPCommandSet.Commands.Views
             switch (part)
             {
                 case "views":
-                    Dictionary<ElementId, List<string>> sheetsByView = SheetsByView(doc);
+                    Dictionary<ElementId, List<object>> sheetsByView = SheetsByView(doc);
                     return All<View>(doc)
                         .Where(v => !v.IsTemplate && !(v is ViewSheet) && IsUserView(v) && Wanted(v.Name))
                         .OrderBy(v => v.ViewType.ToString()).ThenBy(v => v.Name)
@@ -53,7 +53,7 @@ namespace RevitMCPCommandSet.Commands.Views
                             scale = v is ViewSchedule ? (int?)null : v.Scale,
                             level = v.GenLevel?.Name,
                             template = doc.GetElement(v.ViewTemplateId)?.Name,
-                            onSheets = sheetsByView.TryGetValue(v.Id, out List<string> sheets) ? sheets : null
+                            onSheets = sheetsByView.TryGetValue(v.Id, out List<object> sheets) ? sheets : null
                         });
 
                 case "sheets":
@@ -62,12 +62,13 @@ namespace RevitMCPCommandSet.Commands.Views
                         .ToLookup(s => s.OwnerViewId);
                     return All<ViewSheet>(doc)
                         .Where(s => !s.IsTemplate && Wanted(s.SheetNumber, s.Name))
-                        .OrderBy(s => s.SheetNumber)
+                        .OrderBy(s => s.SheetNumber).ThenBy(CollectionName)
                         .Select(s => new
                         {
                             id = s.Id.GetValue(),
                             number = s.SheetNumber,
                             name = s.Name,
+                            collection = CollectionName(s),
                             views = s.GetAllViewports()
                                 .Select(id => (Viewport)doc.GetElement(id))
                                 .Select(p => new
@@ -132,11 +133,25 @@ namespace RevitMCPCommandSet.Commands.Views
             }
         }
 
-        private static Dictionary<ElementId, List<string>> SheetsByView(Document doc) =>
+        /// <summary>Sheets in different collections can have the same number, so the number alone doesn't identify one.</summary>
+        private static string CollectionName(ViewSheet sheet)
+        {
+#if REVIT2025_OR_GREATER
+            return sheet.Document.GetElement(sheet.SheetCollectionId)?.Name;
+#else
+            return null;
+#endif
+        }
+
+        private static Dictionary<ElementId, List<object>> SheetsByView(Document doc) =>
             All<Viewport>(doc).Select(p => new { View = p.ViewId, Sheet = p.SheetId })
                 .Concat(All<ScheduleSheetInstance>(doc).Select(s => new { View = s.ScheduleId, Sheet = s.OwnerViewId }))
                 .Where(p => doc.GetElement(p.Sheet) is ViewSheet)
                 .GroupBy(p => p.View)
-                .ToDictionary(g => g.Key, g => g.Select(p => ((ViewSheet)doc.GetElement(p.Sheet)).SheetNumber).Distinct().ToList());
+                .ToDictionary(g => g.Key, g => g
+                    .Select(p => p.Sheet).Distinct()
+                    .Select(id => (ViewSheet)doc.GetElement(id))
+                    .Select(s => (object)new { id = s.Id.GetValue(), number = s.SheetNumber, collection = CollectionName(s) })
+                    .ToList());
     }
 }

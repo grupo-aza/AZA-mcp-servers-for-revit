@@ -19,7 +19,8 @@ namespace RevitMCPCommandSet.Models.DataExtraction
         [JsonProperty("familyCount")]
         public int FamilyCount { get; set; }
 
-        [JsonProperty("types")]
+        /// <summary>Null, and left out of the reply, when the breakdown wasn't asked for.</summary>
+        [JsonProperty("types", NullValueHandling = NullValueHandling.Ignore)]
         public List<TypeStatistics> Types { get; set; } = new List<TypeStatistics>();
     }
 

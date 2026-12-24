@@ -88,7 +88,7 @@ namespace RevitMCPCommandSet.Services.DataExtraction
                     }
 
                     // Track type information for every typed element, including system families (walls, floors, roofs).
-                    if (_includeDetailedTypes && doc.GetElement(elem.GetTypeId()) is ElementType elementType)
+                    if (doc.GetElement(elem.GetTypeId()) is ElementType elementType)
                     {
                         string familyName = elementType.FamilyName;
                         string typeName = elementType.Name;
@@ -118,8 +118,13 @@ namespace RevitMCPCommandSet.Services.DataExtraction
                 // Calculate type and family counts per category
                 foreach (var stat in categoryStats.Values)
                 {
-                    stat.TypeCount = stat.Types.Select(t => t.TypeName).Distinct().Count();
+                    stat.TypeCount = stat.Types.Count;
                     stat.FamilyCount = stat.Types.Select(t => t.FamilyName).Distinct().Count();
+
+                    if (!_includeDetailedTypes)
+                    {
+                        stat.Types = null;
+                    }
                 }
 
                 // Analyze by level
