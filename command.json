@@ -287,6 +287,26 @@
       "commandName": "link_files",
       "description": "Vincular arquivos RVT, IFC e DWG",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "check_pipe_network",
+      "description": "Conferir caimento, pontos baixos e pontas soltas da tubulação",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_pipe_slope",
+      "description": "Dar caimento a um trecho de tubulação",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "insert_on_pipes",
+      "description": "Inserir registros e acessórios em tubos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "number_stacks",
+      "description": "Numerar prumadas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

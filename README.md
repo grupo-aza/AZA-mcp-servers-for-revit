@@ -136,6 +136,10 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `save_model_copy` | Copy the model's file while the user stays in the original |
 | `load_families` | Load family files into the project |
 | `link_files` | Link Revit, IFC and DWG files |
+| `check_pipe_network` | Find pipes with too little slope, low points and open ends |
+| `set_pipe_slope` | Slope a run of connected pipes, keeping its outlet in place |
+| `insert_on_pipes` | Insert valves and other accessories in the middle of pipes |
+| `number_stacks` | Name vertical pipe stacks across all floors |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
