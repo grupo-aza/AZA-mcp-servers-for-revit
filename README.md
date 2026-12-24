@@ -114,6 +114,11 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `color_elements` | Color elements based on a parameter value |
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
+| `list_views` | List views, sheets, view templates, view types, title blocks and levels |
+| `create_views` | Create plans, sections, elevations, 3D and drafting views, or duplicate a view |
+| `set_view_properties` | Change a view's name, scale, detail level, template, crop and visible categories |
+| `create_sheets` | Create sheets with a title block |
+| `place_views_on_sheet` | Put views and schedules on a sheet, or move them |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |

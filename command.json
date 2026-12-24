@@ -182,6 +182,31 @@
       "commandName": "get_connectors",
       "description": "Listar os pontos de ligação de aparelhos, equipamentos, tubos e eletrodutos",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "list_views",
+      "description": "Listar vistas, pranchas, modelos de vista, carimbos e níveis",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_views",
+      "description": "Criar plantas, cortes, elevações e vistas 3D, ou duplicar uma vista",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_view_properties",
+      "description": "Alterar nome, escala, modelo, recorte e categorias visíveis de vistas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_sheets",
+      "description": "Criar pranchas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "place_views_on_sheet",
+      "description": "Colocar vistas e tabelas em pranchas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }
