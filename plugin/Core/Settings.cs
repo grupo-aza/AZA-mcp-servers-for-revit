@@ -16,9 +16,9 @@ namespace revit_mcp_plugin.Core
             }
 
             // Commands are loaded when the service starts, so a running one restarts to pick up the change.
-            if (SocketService.Instance.IsRunning)
+            if (ConnectionService.Instance.IsRunning)
             {
-                SocketService.Instance.Stop();
+                ConnectionService.Instance.Stop();
                 MCPServiceConnection.Connect(commandData.Application);
             }
 
@@ -31,7 +31,7 @@ namespace revit_mcp_plugin.Core
         /// <returns>True when the user saved.</returns>
         internal static bool ShowWindow()
         {
-            var window = new SettingsWindow(SocketService.Instance.IsRunning);
+            var window = new SettingsWindow(ConnectionService.Instance.IsRunning);
             _ = new System.Windows.Interop.WindowInteropHelper(window)
             {
                 Owner = System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle

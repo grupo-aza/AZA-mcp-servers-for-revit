@@ -1,11 +1,12 @@
 import { withRevitConnection } from "./ConnectionManager.js";
+import type { RevitConnection } from "./connectionInfo.js";
 import { reportsFailure } from "./toolResults.js";
 
 /** Sends one command to Revit and turns its reply, or its failure, into a tool result. */
 export async function runRevitCommand(
   command: string,
   params: Record<string, unknown>,
-  options?: { skipQueue?: boolean }
+  options?: { skipQueue?: boolean; revit?: RevitConnection }
 ) {
   try {
     const response = await withRevitConnection(

@@ -1,5 +1,6 @@
+import { NOT_CONNECTED, type RevitConnection } from "./connectionInfo.js";
+import { findRevit } from "./revitChoice.js";
 import { RevitClientConnection } from "./SocketClient.js";
-import { readConnectionInfo } from "./connectionInfo.js";
 
 // Mutex to serialize all Revit connections - prevents race conditions
 // when multiple requests are made in parallel
@@ -12,11 +13,11 @@ let connectionMutex: Promise<void> = Promise.resolve();
  */
 export async function withRevitConnection<T>(
   operation: (client: RevitClientConnection) => Promise<T>,
-  { skipQueue = false } = {}
+  { skipQueue = false, revit }: { skipQueue?: boolean; revit?: RevitConnection } = {}
 ): Promise<T> {
   // For requests that must answer while an earlier one is still stuck in Revit.
   if (skipQueue) {
-    return connectAndRun(operation);
+    return connectAndRun(operation, revit);
   }
 
   // Wait for any pending connection to complete before starting a new one
@@ -28,7 +29,7 @@ export async function withRevitConnection<T>(
   await previousMutex;
 
   try {
-    return await connectAndRun(operation);
+    return await connectAndRun(operation, revit);
   } finally {
     // Release the mutex so the next request can proceed
     releaseMutex!();
@@ -36,13 +37,12 @@ export async function withRevitConnection<T>(
 }
 
 async function connectAndRun<T>(
-  operation: (client: RevitClientConnection) => Promise<T>
+  operation: (client: RevitClientConnection) => Promise<T>,
+  revit?: RevitConnection
 ): Promise<T> {
-  // Read on every call: the plugin issues a new token each time its listener starts.
-  const { port, token } = readConnectionInfo();
-
-  // The plugin listens on IPv4 loopback only; "localhost" can resolve to ::1 first.
-  const revitClient = new RevitClientConnection("127.0.0.1", port, token);
+  // Looked up on every call: the plugin opens a new pipe each time the user connects.
+  const { pipe, token } = revit ?? findRevit();
+  const revitClient = new RevitClientConnection(pipe, token);
 
   try {
     // 连接到Revit客户端
@@ -61,11 +61,7 @@ async function connectAndRun<T>(
 
         const onError = () => {
           cleanup();
-          reject(
-            new Error(
-              `Could not connect to Revit on port ${port}. Make sure Revit is open and AZAMCP is connected: in Revit's Add-Ins (Complementos) tab, AZAMCP panel, click Conectar.`
-            )
-          );
+          reject(new Error(NOT_CONNECTED));
         };
 
         const timer = setTimeout(onError, 5000);

@@ -93,6 +93,7 @@ A pessoa também pode remover sem IA: Configurações do Windows > Aplicativos >
 ## Usar
 
 - Comece por `get_current_view_info`, para saber que projeto está aberto.
+- Com mais de um Revit conectado, os comandos pedem que você escolha um: `choose_revit` mostra o projeto aberto em cada janela. Na dúvida, pergunte à pessoa.
 - Antes de uma alteração grande, use `dryRun`: o Revit faz a alteração, conta o que mudaria e volta atrás. `undo_last_change` desfaz a última.
 - Depois de criar algo, olhe o resultado com `get_view_image`, passando os ids criados em `elementIds`.
 - Antes de levar um tubo ou eletroduto a um aparelho, use `get_connectors` para saber onde ele se liga.

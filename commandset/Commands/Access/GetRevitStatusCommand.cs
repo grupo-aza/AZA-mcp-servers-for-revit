@@ -36,6 +36,7 @@ namespace RevitMCPCommandSet.Commands.Access
             return new
             {
                 revitVersion = _revitVersion,
+                window = RevitDialogs.MainWindowTitle,
                 state = dialog != null ? "waiting_for_dialog" : running != null ? "running_command" : "ready_or_busy_with_user",
                 message = dialog != null
                     ? $"Revit is blocked by {dialog}. Commands can't run until it is answered."

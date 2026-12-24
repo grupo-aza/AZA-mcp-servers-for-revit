@@ -2,33 +2,59 @@ import fs from "fs";
 import path from "path";
 import { getAppDataDirectory } from "./appData.js";
 
-const DEFAULT_PORT = 8080;
+export const NOT_CONNECTED =
+  "Could not connect to Revit. Make sure Revit is open and AZAMCP is connected: in Revit's Add-Ins (Complementos) tab, AZAMCP panel, click Conectar.";
 
-export interface RevitConnectionInfo {
-  port: number;
-  token?: string;
+/** How to reach one running Revit. */
+export interface RevitConnection {
+  pid: number;
+  revitVersion: string;
+  pipe: string;
+  token: string;
 }
 
 /**
- * The Revit plugin writes its port and a per-session token here each time its listener starts.
+ * The Revits whose user has clicked Conectar. The plugin writes one file for each and deletes it when it
+ * disconnects; the file of a Revit that crashed stays, so those whose process is gone are left out.
  */
-export function getConnectionFilePath(): string {
-  return path.join(getAppDataDirectory(), "connection.json");
-}
-
-export function readConnectionInfo(): RevitConnectionInfo {
-  let raw: any;
+export function listConnections(): RevitConnection[] {
+  const folder = path.join(getAppDataDirectory(), "connections");
+  let files: string[];
   try {
-    raw = JSON.parse(
-      fs.readFileSync(getConnectionFilePath(), "utf8").replace(/^﻿/, "")
-    );
+    files = fs.readdirSync(folder).filter((file) => file.endsWith(".json"));
   } catch {
-    // No file: the listener isn't running, or the plugin predates tokens and doesn't need one.
-    return { port: DEFAULT_PORT };
+    return [];
   }
 
-  return {
-    port: Number.isInteger(raw?.port) ? raw.port : DEFAULT_PORT,
-    token: typeof raw?.token === "string" ? raw.token : undefined,
-  };
+  return files
+    .map((file) => readConnection(path.join(folder, file)))
+    .filter((revit): revit is RevitConnection => revit !== undefined && isRunning(revit.pid))
+    .sort((a, b) => a.pid - b.pid);
+}
+
+/** Up to 2.0.0-beta.1 the plugin used a network port and wrote this file instead. */
+export function hasOldPlugin(): boolean {
+  return fs.existsSync(path.join(getAppDataDirectory(), "connection.json"));
+}
+
+function readConnection(file: string): RevitConnection | undefined {
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Number.isInteger(raw.pid) && typeof raw.pipe === "string" && typeof raw.token === "string"
+      ? raw
+      : undefined;
+  } catch {
+    // Being written or deleted right now.
+    return undefined;
+  }
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // Not allowed to signal it, so it exists: Revit was started as administrator.
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
 }

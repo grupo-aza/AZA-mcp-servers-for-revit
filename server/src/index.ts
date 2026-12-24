@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerTools } from "./tools/register.js";
+import { listConnections } from "./utils/connectionInfo.js";
 import { runRevitCommand } from "./utils/runRevitCommand.js";
 import packageJson from "../package.json" with { type: "json" };
 
@@ -27,12 +28,19 @@ async function main() {
 
 /** Lets an installer, or the AI that ran it, test the way to Revit before any MCP client is set up. */
 async function check() {
-  const result = await runRevitCommand("get_revit_status", {}, { skipQueue: true });
-  const text = result.content[0].text;
-  // A picture of the dialog that blocks Revit is of no use in a terminal.
-  console.log(result.isError ? text : JSON.stringify({ ...JSON.parse(text), image: undefined }, null, 2));
-  console.log(result.isError ? "AZAMCP is not connected to Revit." : "AZAMCP is connected to Revit.");
-  process.exit(result.isError ? 1 : 0);
+  const connections = listConnections();
+  let connected = false;
+  // With none, the command itself says what is missing.
+  for (const revit of connections.length > 0 ? connections : [undefined]) {
+    const result = await runRevitCommand("get_revit_status", {}, { skipQueue: true, revit });
+    const text = result.content[0].text;
+    // A picture of the dialog that blocks Revit is of no use in a terminal.
+    console.log(result.isError ? text : JSON.stringify({ ...JSON.parse(text), image: undefined }, null, 2));
+    connected ||= !result.isError;
+  }
+
+  console.log(connected ? "AZAMCP is connected to Revit." : "AZAMCP is not connected to Revit.");
+  process.exit(connected ? 0 : 1);
 }
 
 const option = process.argv[2];

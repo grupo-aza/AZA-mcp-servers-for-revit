@@ -8,17 +8,15 @@ interface PendingRequest {
 }
 
 export class RevitClientConnection {
-  host: string;
-  port: number;
-  token?: string;
+  pipe: string;
+  token: string;
   socket: net.Socket;
   isConnected: boolean = false;
   pendingRequests: Map<string, PendingRequest> = new Map();
   buffer: string = "";
 
-  constructor(host: string, port: number, token?: string) {
-    this.host = host;
-    this.port = port;
+  constructor(pipe: string, token: string) {
+    this.pipe = pipe;
     this.token = token;
     this.socket = new net.Socket();
     this.setupSocketListeners();
@@ -98,7 +96,7 @@ export class RevitClientConnection {
     }
 
     try {
-      this.socket.connect(this.port, this.host);
+      this.socket.connect(this.pipe);
       return true;
     } catch (error) {
       console.error("Failed to connect:", error);
@@ -173,7 +171,7 @@ export class RevitClientConnection {
         }
 
         // 创建符合JSON-RPC标准的请求对象
-        // "auth" isn't part of JSON-RPC; the plugin checks it before dispatching, and older plugins ignore it.
+        // "auth" isn't part of JSON-RPC; the plugin checks it before dispatching.
         const commandObj = {
           jsonrpc: "2.0",
           method: command,

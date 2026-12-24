@@ -68,9 +68,11 @@ try {
         $removed += 'servidor MCP'
     }
 
-    # Written by the plugin on each connection; useless without it.
-    $connection = Join-Path $dataDir 'connection.json'
-    if (Test-Path $connection) { Remove-Item $connection -Force }
+    # Written by the plugin on each connection; useless without it. Versions before 2.0.0-beta.2 wrote connection.json.
+    foreach ($name in 'connections', 'connection.json') {
+        $connection = Join-Path $dataDir $name
+        if (Test-Path $connection) { Remove-Item $connection -Recurse -Force }
+    }
 
     $kept = $false
     if (Test-Path $dataDir) {

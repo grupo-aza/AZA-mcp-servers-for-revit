@@ -36,9 +36,9 @@ namespace revit_mcp_plugin.Core
         {
             try
             {
-                if (SocketService.Instance.IsRunning)
+                if (ConnectionService.Instance.IsRunning)
                 {
-                    SocketService.Instance.Stop();
+                    ConnectionService.Instance.Stop();
                 }
             }
             catch { }
@@ -53,7 +53,7 @@ namespace revit_mcp_plugin.Core
         {
             if (_connectionButton == null || _settingsButton == null) return;
 
-            bool connected = SocketService.Instance.IsRunning;
+            bool connected = ConnectionService.Instance.IsRunning;
             bool dark = AzaTheme.IsDark;
             string icon = connected ? RibbonIcons.Connected : RibbonIcons.Disconnected;
 
