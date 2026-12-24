@@ -3,10 +3,12 @@ import { addDryRunOption } from "../utils/dryRun.js";
 import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerColorElementsTool } from "./color_elements.js";
+import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
 import { registerCreateGridTool } from "./create_grid.js";
 import { registerCreateLevelTool } from "./create_level.js";
 import { registerCreateLineBasedElementTool } from "./create_line_based_element.js";
+import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
 import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
 import { registerCreateRoomTool } from "./create_room.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
@@ -40,10 +42,12 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAIElementFilterTool,
   registerAnalyzeModelStatisticsTool,
   registerColorElementsTool,
+  registerConnectPipesAndConduitsTool,
   registerCreateDimensionsTool,
   registerCreateGridTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
+  registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
   registerCreateStructuralFramingSystemTool,
@@ -75,10 +79,12 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
 /** Tools whose changes to the model can be rehearsed first. Their commands override GetModelAccess in the plugin. */
 export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerColorElementsTool,
+  registerConnectPipesAndConduitsTool,
   registerCreateDimensionsTool,
   registerCreateGridTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
+  registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
   registerCreateStructuralFramingSystemTool,
