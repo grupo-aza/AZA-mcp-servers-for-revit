@@ -35,10 +35,13 @@ jobs:
       - name: Build MCP Server
         working-directory: server
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true # Stop at the first command that fails.
           bun install --frozen-lockfile
           bun run typecheck
           bun test
           bun run build
+          $env:AZAMCP_SERVER = "$PWD/dist/azamcp-server.exe"
+          bun test
 
       # ---------------------------------------------------------------
       # Build Plugin + CommandSet via combined solution
@@ -94,17 +97,46 @@ jobs:
               Compress-Archive -Path "$addinDir/*" -DestinationPath $zipName
               Write-Host "Created $zipName"
             } else {
-              Write-Host "Warning: AddIn output not found: $addinDir"
+              throw "AddIn output not found: $addinDir"
             }
           }
+
+          Copy-Item server/dist/azamcp-server.exe, scripts/install.ps1, scripts/uninstall.ps1 $outputDir
+          (Get-Content .github/release-notes.md -Raw).Replace('{TAG}', $version) | Set-Content release-notes.md
         shell: pwsh
+
+      - name: Test the installer with these files
+        run: ./scripts/tests/install.tests.ps1 -Files release-assets -Server server/dist/azamcp-server.exe
+        shell: powershell
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            release-assets/*.zip
-            server/dist/azamcp-server.exe
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body_path: release-notes.md
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  verify:
+    needs: build
+    runs-on: windows-latest
+
+    steps:
+      - name: Install and remove the published release
+        run: |
+          $script = "$env:RUNNER_TEMP\install.ps1"
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/install.ps1" -OutFile $script -UseBasicParsing
+          powershell -NoProfile -ExecutionPolicy Bypass -File $script -RevitYear 2025 -Version ${{ github.ref_name }}
+          if ($LASTEXITCODE -ne 0) { throw "install.ps1 returned $LASTEXITCODE" }
+
+          $programDir = "$env:LOCALAPPDATA\Programs\AZAMCP"
+          $version = & "$programDir\azamcp-server.exe" --version
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "The server is version $version" }
+
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$programDir\uninstall.ps1"
+          if ($LASTEXITCODE -ne 0) { throw "uninstall.ps1 returned $LASTEXITCODE" }
+          if (Test-Path $programDir) { throw "$programDir is still there" }
+        shell: powershell

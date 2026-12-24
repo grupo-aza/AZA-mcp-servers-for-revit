@@ -24,85 +24,56 @@ flowchart LR
 
 The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-RPC messages sent over a local TCP socket. The **Revit Plugin** (C#) runs inside Revit, listens for those messages, and dispatches them to the **Command Set** (C#), which executes the actual Revit API operations and returns results back up the chain.
 
-## Requirements
-
-- **Bun 1.4.5+**, only to build the MCP server
-- **Autodesk Revit 2020 - 2026** (any supported version)
-
 ## Installation
 
+You need Windows and Revit 2020 to 2026. Administrator rights, Node.js and Bun aren't needed.
+
+### With an AI assistant
+
+Send this to an assistant that can run commands on the PC with Revit, such as Claude Code or Codex:
+
+> Instale o AZAMCP neste PC seguindo https://github.com/grupo-aza/AZA-mcp-servers-for-revit/blob/main/AGENTS.md
+
+It closes with two things only you can do: choose **Always Load** (Sempre carregar) if Revit asks about the AZAMCP add-in, and click **Conectar** in the **Add-Ins** (Complementos) tab.
+
+### By hand
+
+1. Close Revit and run this in PowerShell:
+
+   ```powershell
+   $script = "$env:TEMP\azamcp-install.ps1"
+   Invoke-WebRequest https://raw.githubusercontent.com/grupo-aza/AZA-mcp-servers-for-revit/main/scripts/install.ps1 -OutFile $script -UseBasicParsing
+   powershell -NoProfile -ExecutionPolicy Bypass -File $script
+   ```
+
+   It installs the newest [release](https://github.com/grupo-aza/AZA-mcp-servers-for-revit/releases) in every supported Revit it finds. Run it again to update.
+
+2. Register `%LOCALAPPDATA%\Programs\AZAMCP\azamcp-server.exe` in your AI client. [AGENTS.md](AGENTS.md#instalar-ou-atualizar) has the command or setting for each one (in Portuguese).
+
+3. Open Revit and choose **Always Load** if it asks about AZAMCP. In the **Add-Ins** (Complementos) tab, **AZAMCP** panel, click **Conectar**, and do so each time you open Revit.
+
+4. Check the connection:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\AZAMCP\azamcp-server.exe" --check
+   ```
+
 > [!IMPORTANT]
-> The upstream releases don't include this fork's changes. Build the plugin from source as described in [Development](#development).
+> The installer enables every command, including `send_code_to_revit`, which lets the AI run code on your PC. Turn off the ones you don't want in **AZAMCP** > **Configurações**. Updates keep them off.
 
-1. Close Revit and copy the contents of `plugin/bin/AddIn <year> <config>/` to your Revit addins folder, `%AppData%\Autodesk\Revit\Addins\<year>\`. You should have:
-   ```
-   Addins/2025/
-   ├── AZAMCP.addin
-   └── revit_mcp_plugin/
-       ├── RevitMCPPlugin.dll
-       ├── ...
-       └── Commands/
-           └── RevitMCPCommandSet/
-               ├── command.json
-               └── 2025/
-                   ├── RevitMCPCommandSet.dll
-                   └── ...
-   ```
+The upstream `mcp-server-for-revit` package on npm can't be used as the server: this plugin rejects it because it doesn't send the session token.
 
-2. If you used an earlier version, delete `mcp-servers-for-revit.addin` from that folder. Otherwise Revit tries to load the plugin twice.
+### Uninstalling
 
-3. Configure the MCP server in your AI client (see [MCP Server Setup](#mcp-server-setup))
+Close Revit, then go to Windows Settings > Apps > **AZAMCP para Revit** > Uninstall, ask your AI assistant, or run:
 
-4. Start Revit. If it asks about an unknown add-in, check that the name is AZAMCP and click **Always Load** (Sempre carregar)
-
-5. In the **Add-Ins** (Complementos) tab, find the **AZAMCP** panel. Click **Configurações**, enable the commands the AI may use, and click **Salvar**
-
-6. Click **Conectar**. The button changes to **Desconectar** while the AI can reach this Revit
-
-## MCP Server Setup
-
-The server is a single executable, `azamcp-server.exe`. The PC that runs Revit needs neither Node.js nor Bun.
-
-To build it, install [Bun](https://bun.com) 1.4.5 or later on any computer (Windows, macOS or Linux) and run:
-
-```bash
-git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
-cd AZA-mcp-servers-for-revit/server
-bun install
-bun run build
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\AZAMCP\uninstall.ps1"
 ```
 
-Copy `server/dist/azamcp-server.exe` to the PC that runs Revit, for example to `C:\AZAMCP\`. The upstream `mcp-server-for-revit` package on npm can't be used instead: its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
+This removes the plugin from every Revit and the server. Afterwards, remove the entry from your AI client, e.g. `claude mcp remove --scope user azamcp`.
 
-**Claude Code**
-
-Run this in a **terminal** (not inside Claude Code):
-
-```bash
-claude mcp add azamcp -- "C:\AZAMCP\azamcp-server.exe"
-```
-
-**Claude Desktop**
-
-Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_config.json`:
-
-```json
-{
-    "mcpServers": {
-        "azamcp": {
-            "command": "C:\\AZAMCP\\azamcp-server.exe"
-        }
-    }
-}
-```
-
-If the old `mcp-server-for-revit` entry is there, remove it, or the tools will show up twice.
-
-Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
-
-Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDATA%\AZAMCP\revit-data.db`.
-
-![Claude Desktop connection](./assets/claude.png)
+Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDATA%\AZAMCP\revit-data.db` unless you add `-RemoveData`.
 
 ## Connection Security
 
@@ -169,6 +140,12 @@ Each change is one step in Revit's undo list, named `AZAMCP: <command>`. `undo_l
 
 ```bash
 dotnet test tests/unit
+```
+
+`scripts/tests/install.tests.ps1` installs, updates and removes AZAMCP in a throwaway profile. On Windows, build the server first:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/tests/install.tests.ps1 -Server server/dist/azamcp-server.exe
 ```
 
 ### Inside Revit
@@ -287,8 +264,10 @@ mcp-servers-for-revit/
 ├── plugin/          # Revit add-in (C#) - TCP bridge inside Revit
 ├── commandset/      # Command implementations (C#) - Revit API operations
 ├── tests/           # Integration tests (C#) - TUnit tests against live Revit
+├── scripts/         # Installer, uninstaller and release script (PowerShell)
 ├── assets/          # Images for documentation
 ├── .github/         # CI/CD workflows, contributing guide, code of conduct
+├── AGENTS.md        # Guide for AI agents: install, update, remove, use
 ├── LICENSE
 └── README.md
 ```
@@ -299,7 +278,8 @@ A single `v*` tag drives the entire release. The [release workflow](.github/work
 
 - Builds the Revit plugin + command set for Revit 2020-2026
 - Creates a GitHub release with `AZAMCP-vX.Y.Z-Revit<year>.zip` assets
-- Attaches `azamcp-server.exe` to the release
+- Attaches `azamcp-server.exe`, `install.ps1` and `uninstall.ps1`
+- Installs and removes the published release on a clean Windows
 
 To create a release:
 
@@ -307,6 +287,8 @@ To create a release:
    ```powershell
    ./scripts/release.ps1 -Version X.Y.Z
    ```
+
+   A version such as `X.Y.Z-beta.1` is published as a prerelease. The installer only picks one by itself while there is no final release.
 
 2. Push to trigger the workflow:
    ```bash
