@@ -62,7 +62,9 @@ import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
 import { registerSetPipeSlopeTool } from "./set_pipe_slope.js";
+import { registerSetViewFiltersTool } from "./set_view_filters.js";
 import { registerSetViewPropertiesTool } from "./set_view_properties.js";
+import { registerSetViewTemplatesTool } from "./set_view_templates.js";
 import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
@@ -136,7 +138,9 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
+  registerSetViewTemplatesTool,
   registerStoreProjectDataTool,
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
@@ -179,7 +183,9 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
+  registerSetViewTemplatesTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
   registerTagElementsTool,

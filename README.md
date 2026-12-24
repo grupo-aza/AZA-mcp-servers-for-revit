@@ -118,6 +118,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `list_views` | List views, sheets, view templates, view types, title blocks and levels |
 | `create_views` | Create plans, sections, elevations, 3D and drafting views, or duplicate a view |
 | `set_view_properties` | Change a view's name, scale, detail level, template, crop and visible categories |
+| `set_view_filters` | Create view filters and give what they catch a color, transparency or halftone, or hide it |
+| `set_view_templates` | Create view templates, choose the settings they control, and apply them |
 | `create_sheets` | Create sheets with a title block |
 | `place_views_on_sheet` | Put views and schedules on a sheet, or move them |
 | `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |

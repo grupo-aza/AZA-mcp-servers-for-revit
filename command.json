@@ -209,6 +209,16 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "set_view_filters",
+      "description": "Criar e aplicar filtros de vista",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_view_templates",
+      "description": "Criar e ajustar modelos de vista",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "create_sheets",
       "description": "Criar pranchas",
       "assemblyPath": "RevitMCPCommandSet.dll"
