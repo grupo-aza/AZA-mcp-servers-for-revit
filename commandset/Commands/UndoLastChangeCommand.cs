@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Services;
@@ -28,7 +29,7 @@ namespace RevitMCPCommandSet.Commands
                 UndoLastChangeEventHandler handler = _handler;
                 handler.Pending = null;
                 RaiseAndWaitForCompletion(15000);
-                handler.Pending.Happened.Wait(UndoTimeoutMilliseconds);
+                WaitForUndo(handler.Pending);
                 RaiseAndWaitForCompletion(15000);
 
                 ChangeJournal.Entry undone = handler.Undone;
@@ -42,6 +43,16 @@ namespace RevitMCPCommandSet.Commands
                     modifiedElementsReverted = undone.Changes.Modified.Count,
                     nextUndo = next == null ? null : Describe(next)
                 };
+            }
+        }
+
+        private void WaitForUndo(ModelSession.PendingUndo pending)
+        {
+            var waited = Stopwatch.StartNew();
+            while (!pending.Happened.Wait(200) && waited.ElapsedMilliseconds < UndoTimeoutMilliseconds)
+            {
+                // An idle Revit leaves a posted command waiting until something wakes it. This event has no work to do.
+                Event.Raise();
             }
         }
 
