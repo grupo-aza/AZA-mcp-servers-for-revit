@@ -26,6 +26,12 @@ export function registerSendCodeToRevitTool(server: McpServer) {
           "Optional execution parameters that will be passed to your code"
         ),
       transactionMode: transactionModeSchema,
+      timeoutMinutes: z
+        .number()
+        .min(1)
+        .max(60)
+        .default(2)
+        .describe("How long to wait for the code to finish. Raise it for work over the whole model; Revit doesn't respond to the user meanwhile."),
     },
     async (args, extra) => {
       const params = {
@@ -36,7 +42,7 @@ export function registerSendCodeToRevitTool(server: McpServer) {
 
       try {
         const response = await withRevitConnection(async (revitClient) => {
-          return await revitClient.sendCommand("send_code_to_revit", params);
+          return await revitClient.sendCommand("send_code_to_revit", params, args.timeoutMinutes);
         });
 
         // Compile errors and exceptions thrown by the snippet come back as a normal response.
