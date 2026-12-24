@@ -32,6 +32,9 @@ function reply(request: any) {
   if (request.auth !== TOKEN) {
     return { error: { code: -32001, message: "Unauthorized" } };
   }
+  if (request.method === "get_view_image") {
+    return { result: { view: { name: "Térreo" }, width: 10, height: 5, image: "iVBORw0KGgo=" } };
+  }
   if (request.method === "dry_run:delete_element") {
     return { result: { Success: true, modelChanges: { dryRun: true, deleted: { count: 2 } } } };
   }
@@ -176,6 +179,13 @@ test("offers dryRun only on tools that change the model", async () => {
   const withDryRun = tools.filter((tool) => "dryRun" in (tool.inputSchema.properties ?? {}));
   expect(withDryRun).toHaveLength(rehearsableTools.size);
   expect(withDryRun.map((tool) => tool.name)).not.toContain("get_current_view_info");
+});
+
+test("returns a view as an image, not as text", async () => {
+  const result: any = await client.callTool({ name: "get_view_image", arguments: {} });
+  expect(result.content[0]).toEqual({ type: "image", data: "iVBORw0KGgo=", mimeType: "image/png" });
+  expect(result.content[1].text).toContain("Térreo");
+  expect(result.content[1].text).not.toContain("iVBORw0KGgo=");
 });
 
 test("stores and updates projects and rooms in the user's app data", async () => {

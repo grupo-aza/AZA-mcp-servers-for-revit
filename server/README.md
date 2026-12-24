@@ -55,6 +55,7 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 | Tool | Description |
 | ---- | ----------- |
 | `get_current_view_info` | Get current active view info |
+| `get_view_image` | Picture of a view, a sheet, or a temporary 3D cut around elements |
 | `get_current_view_elements` | Get elements from the current active view |
 | `get_available_family_types` | Get available family types in current project |
 | `get_selected_elements` | Get currently selected elements |
