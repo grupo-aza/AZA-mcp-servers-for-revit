@@ -46,6 +46,9 @@ function reply(request: any) {
   if (request.method === "get_view_image") {
     return { result: { view: { name: "Térreo" }, width: 10, height: 5, image: "iVBORw0KGgo=" } };
   }
+  if (request.method === "create_family") {
+    return { result: { success: true, received: request.params, image: "iVBORw0KGgo=" } };
+  }
   if (request.method === "dry_run:delete_element") {
     return { result: { Success: true, modelChanges: { dryRun: true, deleted: { count: 2 } } } };
   }
@@ -217,6 +220,20 @@ test("returns a view as an image, not as text", async () => {
   expect(result.content[0]).toEqual({ type: "image", data: "iVBORw0KGgo=", mimeType: "image/png" });
   expect(result.content[1].text).toContain("Térreo");
   expect(result.content[1].text).not.toContain("iVBORw0KGgo=");
+});
+
+test("sends a family as it was described and returns its picture", async () => {
+  const family = {
+    name: "Caixa",
+    template: "Modelo genérico métrico",
+    parameters: [{ name: "Altura", kind: "length", value: 500 }],
+    forms: [{ kind: "extrusion", profile: [{ center: { x: 10 }, diameter: "Diâmetro" }], to: "Altura" }],
+  };
+  const result: any = await client.callTool({ name: "create_family", arguments: family });
+  expect(result.content[0].type).toBe("image");
+  const { received } = JSON.parse(result.content[1].text);
+  expect(received.parameters).toEqual(family.parameters);
+  expect(received.forms).toEqual([{ kind: "extrusion", profile: [{ center: { x: 10, y: 0, z: 0 }, diameter: "Diâmetro" }], to: "Altura" }]);
 });
 
 test("shows the dialog that blocks Revit as text and an image", async () => {

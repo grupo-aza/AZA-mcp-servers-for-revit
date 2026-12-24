@@ -307,6 +307,26 @@
       "commandName": "number_stacks",
       "description": "Numerar prumadas",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "list_family_templates",
+      "description": "Listar modelos de família",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_family_definition",
+      "description": "Ler o conteúdo de uma família",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_family",
+      "description": "Criar família",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "edit_family",
+      "description": "Alterar família",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

@@ -96,6 +96,7 @@ A pessoa também pode remover sem IA: Configurações do Windows > Aplicativos >
 - Com mais de um Revit conectado, os comandos pedem que você escolha um: `choose_revit` mostra o projeto aberto em cada janela. Na dúvida, pergunte à pessoa.
 - Antes de uma alteração grande, use `dryRun`: o Revit faz a alteração, conta o que mudaria e volta atrás. `undo_last_change` desfaz a última.
 - Depois de criar algo, olhe o resultado com `get_view_image`, passando os ids criados em `elementIds`.
+- Para criar uma família, comece por `list_family_templates` e, se o modelo for de porta, janela ou outro que já traz medidas, por `get_family_definition`. Em `create_family`, use `onlyPreview` até a peça ficar certa. `edit_family` muda uma cópia; só use `replaceOriginal` se a pessoa pedir para mudar as peças que já estão no projeto.
 - Antes de levar um tubo ou eletroduto a um aparelho, use `get_connectors` para saber onde ele se liga.
 - Se um comando demorar ou der erro no Revit, não tome conta da tela da pessoa: `get_revit_status` mostra a janela que está travando o Revit, com texto, botões e imagem, e `answer_revit_dialog` clica em um botão. Escolha o que preserva o trabalho da pessoa e conte o que clicou.
 - Erros e avisos que um comando provoca voltam na resposta, em `revitMessages`.

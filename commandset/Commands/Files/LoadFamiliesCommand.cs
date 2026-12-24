@@ -1,6 +1,7 @@
 using System.IO;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using RevitMCPCommandSet.Services.Families;
 using RevitMCPCommandSet.Utils;
 
 namespace RevitMCPCommandSet.Commands.Files
@@ -37,61 +38,22 @@ namespace RevitMCPCommandSet.Commands.Files
             }
 
             string name = Path.GetFileNameWithoutExtension(file);
-            Family loaded = Find(doc, name);
+            Family loaded = LoadedFamilies.Find(doc, name);
             bool update = ifLoaded == "update" || ifLoaded == "updateWithValues";
             if (loaded != null && !update)
             {
-                return Describe(doc, loaded, "already loaded, kept as it was");
+                return LoadedFamilies.Describe(doc, loaded, "already loaded, kept as it was");
             }
 
-            if (doc.LoadFamily(file, new LoadOptions(update, ifLoaded == "updateWithValues"), out Family family) && family != null)
+            if (doc.LoadFamily(file, new FamilyLoadOptions(update, ifLoaded == "updateWithValues"), out Family family) && family != null)
             {
-                return Describe(doc, family, loaded == null ? "loaded" : "updated");
+                return LoadedFamilies.Describe(doc, family, loaded == null ? "loaded" : "updated");
             }
 
             // Revit also answers no when the file is the same as what the project has.
             return loaded != null
-                ? Describe(doc, loaded, "already up to date")
+                ? LoadedFamilies.Describe(doc, loaded, "already up to date")
                 : throw new InvalidOperationException($"Revit couldn't load '{name}'.");
-        }
-
-        private static Family Find(Document doc, string name) => new FilteredElementCollector(doc)
-            .OfClass(typeof(Family))
-            .Cast<Family>()
-            .FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.CurrentCultureIgnoreCase));
-
-        private static object Describe(Document doc, Family family, string status) => new
-        {
-            id = family.Id.GetValue(),
-            name = family.Name,
-            category = family.FamilyCategory?.Name,
-            status,
-            types = family.GetFamilySymbolIds().Select(id => new { id = id.GetValue(), name = doc.GetElement(id).Name }).ToList()
-        };
-
-        private sealed class LoadOptions : IFamilyLoadOptions
-        {
-            private readonly bool _update;
-            private readonly bool _overwriteValues;
-
-            public LoadOptions(bool update, bool overwriteValues)
-            {
-                _update = update;
-                _overwriteValues = overwriteValues;
-            }
-
-            public bool OnFamilyFound(bool familyInUse, out bool overwriteParameterValues)
-            {
-                overwriteParameterValues = _overwriteValues;
-                return _update;
-            }
-
-            public bool OnSharedFamilyFound(Family sharedFamily, bool familyInUse, out FamilySource source, out bool overwriteParameterValues)
-            {
-                source = _update ? FamilySource.Family : FamilySource.Project;
-                overwriteParameterValues = _overwriteValues;
-                return true;
-            }
         }
     }
 }

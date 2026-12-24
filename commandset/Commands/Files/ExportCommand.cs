@@ -53,8 +53,8 @@ namespace RevitMCPCommandSet.Commands.Files
     {
         private const string FolderName = "Exportados";
 
-        public static string DefaultFolder(Document doc) =>
-            Path.Combine(Path.GetDirectoryName(PathOnDisk(doc, "Give the folder to save to.")), FolderName);
+        public static string DefaultFolder(Document doc, string name = FolderName) =>
+            Path.Combine(Path.GetDirectoryName(PathOnDisk(doc, "Give the folder to save to.")), name);
 
         /// <param name="otherwise">What the AI can do when the model has no file on this computer.</param>
         public static string PathOnDisk(Document doc, string otherwise)
