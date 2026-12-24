@@ -144,6 +144,16 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "create_schedule",
+      "description": "Criar tabela",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "edit_schedule",
+      "description": "Alterar tabela",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "get_revit_status",
       "description": "Dizer qual janela ou comando está travando o Revit",
       "assemblyPath": "RevitMCPCommandSet.dll"
@@ -196,6 +206,16 @@
     {
       "commandName": "set_view_properties",
       "description": "Alterar nome, escala, modelo, recorte e categorias visíveis de vistas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_view_filters",
+      "description": "Criar e aplicar filtros de vista",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_view_templates",
+      "description": "Criar e ajustar modelos de vista",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {

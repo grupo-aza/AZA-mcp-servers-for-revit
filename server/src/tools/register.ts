@@ -18,6 +18,7 @@ import { registerCreateLineBasedElementTool } from "./create_line_based_element.
 import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
 import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
 import { registerCreateRoomTool } from "./create_room.js";
+import { registerCreateScheduleTool } from "./create_schedule.js";
 import { registerCreateSheetsTool } from "./create_sheets.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
 import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_element.js";
@@ -26,6 +27,7 @@ import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
 import { registerEditFamilyTool } from "./edit_family.js";
+import { registerEditScheduleTool } from "./edit_schedule.js";
 import { registerExportDwgTool } from "./export_dwg.js";
 import { registerExportIfcTool } from "./export_ifc.js";
 import { registerExportPdfTool } from "./export_pdf.js";
@@ -60,7 +62,9 @@ import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
 import { registerSetPipeSlopeTool } from "./set_pipe_slope.js";
+import { registerSetViewFiltersTool } from "./set_view_filters.js";
 import { registerSetViewPropertiesTool } from "./set_view_properties.js";
+import { registerSetViewTemplatesTool } from "./set_view_templates.js";
 import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
@@ -90,6 +94,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
+  registerCreateScheduleTool,
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
@@ -98,6 +103,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerDeleteElementTool,
   registerDimensionGridsTool,
   registerEditFamilyTool,
+  registerEditScheduleTool,
   registerExportDwgTool,
   registerExportIfcTool,
   registerExportPdfTool,
@@ -132,7 +138,9 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
+  registerSetViewTemplatesTool,
   registerStoreProjectDataTool,
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
@@ -156,6 +164,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
+  registerCreateScheduleTool,
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
@@ -163,6 +172,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerEditScheduleTool,
   registerInsertOnPipesTool,
   registerJoinElementsTool,
   registerLinkFilesTool,
@@ -173,7 +183,9 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
+  registerSetViewTemplatesTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
   registerTagElementsTool,

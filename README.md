@@ -118,6 +118,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `list_views` | List views, sheets, view templates, view types, title blocks and levels |
 | `create_views` | Create plans, sections, elevations, 3D and drafting views, or duplicate a view |
 | `set_view_properties` | Change a view's name, scale, detail level, template, crop and visible categories |
+| `set_view_filters` | Create view filters and give what they catch a color, transparency or halftone, or hide it |
+| `set_view_templates` | Create view templates, choose the settings they control, and apply them |
 | `create_sheets` | Create sheets with a title block |
 | `place_views_on_sheet` | Put views and schedules on a sheet, or move them |
 | `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |
@@ -147,6 +149,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
+| `create_schedule` | Create a schedule, material takeoff, sheet list or view list |
+| `edit_schedule` | Change a schedule's columns, filters, sorting, grouping and totals |
 | `get_api_help` | Look up types and members in the running Revit version's API |
 | `get_revit_status` | Read the dialog that is blocking Revit, with a picture, or say which command is still running |
 | `choose_revit` | List the open Revits and pick the one to work on |
