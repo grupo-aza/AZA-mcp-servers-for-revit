@@ -1,6 +1,8 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Interfaces;
 
@@ -12,6 +14,14 @@ namespace RevitMCPCommandSet.Commands
     /// <typeparam name="TRequest">What the tool sends. Property names match without regard to case.</typeparam>
     public abstract class ModelCommand<TRequest> : RevitCommandBase where TRequest : class, new()
     {
+        private static readonly JsonSerializer CamelCaseNames = new JsonSerializer
+        {
+            ContractResolver = new DefaultContractResolver
+            {
+                NamingStrategy = new CamelCaseNamingStrategy { ProcessDictionaryKeys = false }
+            }
+        };
+
         private readonly object _executionLock = new object();
 
         protected ModelCommand(UIApplication uiApp)
@@ -32,7 +42,7 @@ namespace RevitMCPCommandSet.Commands
                 handler.Work = app => Run(
                     app, app.ActiveUIDocument?.Document ?? throw new InvalidOperationException("No model is open in Revit."), request);
                 RaiseAndWaitForCompletion(30000);
-                return handler.Result;
+                return handler.Result == null ? null : JToken.FromObject(handler.Result, CamelCaseNames);
             }
         }
 
