@@ -14,6 +14,9 @@ namespace RevitMCPCommandSet.Commands.Views
         public string Number { get; set; }
         public string Name { get; set; }
         public long? TitleBlockTypeId { get; set; }
+
+        /// <summary>Name or id of a sheet collection.</summary>
+        public string Collection { get; set; }
     }
 
     public class CreateSheetsCommand : ModelCommand<CreateSheetsRequest>
@@ -39,6 +42,7 @@ namespace RevitMCPCommandSet.Commands.Views
                     id = s.Id.GetValue(),
                     number = s.SheetNumber,
                     name = s.Name,
+                    collection = SheetCollections.NameFor(s),
                     titleBlock = new FilteredElementCollector(doc, s.Id).OfCategory(BuiltInCategory.OST_TitleBlocks).FirstOrDefault()?.Name,
                     area = SheetArea.Of(s)
                 })
@@ -68,10 +72,19 @@ namespace RevitMCPCommandSet.Commands.Views
             }
 
             ViewSheet sheet = ViewSheet.Create(doc, type.Id);
+
+            // Before the number, which only has to be unique in the collection.
+            if (!string.IsNullOrWhiteSpace(request.Collection))
+            {
+                SheetCollections.Put(sheet, request.Collection);
+            }
+
             if (!string.IsNullOrWhiteSpace(request.Number))
             {
                 sheet.SheetNumber = request.Number.Trim();
             }
+
+            SheetCollections.CheckNumber(sheet);
 
             if (!string.IsNullOrWhiteSpace(request.Name))
             {

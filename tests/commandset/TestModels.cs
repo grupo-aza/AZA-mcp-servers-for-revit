@@ -13,6 +13,9 @@ internal static class TestModels
     /// <summary>With pipe types and their fittings.</summary>
     public static Document Plumbing(Application app) => FromTemplate(app, "Systems-Default*.rte");
 
+    /// <summary>Revit's own templates in German are among the few with legend components.</summary>
+    public static Document WithLegends(Application app) => FromTemplate(app, "BIM_Architektur*Vereinfacht.rte");
+
     private static Document FromTemplate(Application app, string pattern)
     {
         string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),

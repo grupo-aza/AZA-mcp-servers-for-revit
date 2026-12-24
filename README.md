@@ -116,12 +116,15 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
 | `list_views` | List views, sheets, view templates, view types, title blocks and levels |
-| `create_views` | Create plans, sections, elevations, 3D and drafting views, or duplicate a view |
+| `create_views` | Create plans, sections, elevations, callouts, 3D and drafting views, or duplicate a view |
+| `create_legend` | Create a legend that draws and names types, from an existing one |
 | `set_view_properties` | Change a view's name, scale, detail level, template, crop and visible categories |
 | `set_view_filters` | Create view filters and give what they catch a color, transparency or halftone, or hide it |
 | `set_view_templates` | Create view templates, choose the settings they control, and apply them |
 | `create_sheets` | Create sheets with a title block |
+| `set_sheet_collections` | Create and rename sheet collections and move sheets between them (Revit 2025+) |
 | `place_views_on_sheet` | Put views and schedules on a sheet, or move them |
+| `align_views_on_sheets` | Put views at the same place on their sheets as a reference view |
 | `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |
 | `change_element_type` | Swap elements to another type |
 | `join_elements` | Join or unjoin geometry, or set which element cuts the other |

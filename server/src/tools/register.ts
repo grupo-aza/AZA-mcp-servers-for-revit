@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { addDryRunOption } from "../utils/dryRun.js";
 import { registerAIElementFilterTool } from "./ai_element_filter.js";
+import { registerAlignViewsOnSheetsTool } from "./align_views_on_sheets.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerChangeElementTypeTool } from "./change_element_type.js";
@@ -13,6 +14,7 @@ import { registerCreateDimensionsTool } from "./create_dimensions.js";
 import { registerCreateFamilyTool } from "./create_family.js";
 import { registerCreateFilledRegionsTool } from "./create_filled_regions.js";
 import { registerCreateGridTool } from "./create_grid.js";
+import { registerCreateLegendTool } from "./create_legend.js";
 import { registerCreateLevelTool } from "./create_level.js";
 import { registerCreateLineBasedElementTool } from "./create_line_based_element.js";
 import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
@@ -62,6 +64,7 @@ import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
 import { registerSetPipeSlopeTool } from "./set_pipe_slope.js";
+import { registerSetSheetCollectionsTool } from "./set_sheet_collections.js";
 import { registerSetViewFiltersTool } from "./set_view_filters.js";
 import { registerSetViewPropertiesTool } from "./set_view_properties.js";
 import { registerSetViewTemplatesTool } from "./set_view_templates.js";
@@ -77,6 +80,7 @@ import { registerUndoLastChangeTool } from "./undo_last_change.js";
 // test/register.test.ts fails if a tool file is missing here.
 export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAIElementFilterTool,
+  registerAlignViewsOnSheetsTool,
   registerAnalyzeModelStatisticsTool,
   registerAnswerRevitDialogTool,
   registerChangeElementTypeTool,
@@ -89,6 +93,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateFamilyTool,
   registerCreateFilledRegionsTool,
   registerCreateGridTool,
+  registerCreateLegendTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
   registerCreatePipesAndConduitsTool,
@@ -138,6 +143,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetSheetCollectionsTool,
   registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
   registerSetViewTemplatesTool,
@@ -152,6 +158,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
 
 /** Tools whose changes to the model can be rehearsed first. Their commands override GetModelAccess in the plugin. */
 export const rehearsableTools = new Set<(server: McpServer) => void>([
+  registerAlignViewsOnSheetsTool,
   registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
@@ -159,6 +166,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateDimensionsTool,
   registerCreateFilledRegionsTool,
   registerCreateGridTool,
+  registerCreateLegendTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
   registerCreatePipesAndConduitsTool,
@@ -183,6 +191,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
+  registerSetSheetCollectionsTool,
   registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
   registerSetViewTemplatesTool,

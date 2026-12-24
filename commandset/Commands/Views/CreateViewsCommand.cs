@@ -18,10 +18,10 @@ namespace RevitMCPCommandSet.Commands.Views
         public long? TemplateId { get; set; }
         public int? Scale { get; set; }
 
-        /// <summary>Left end of a section line, as seen in the section, or the place of an elevation mark.</summary>
+        /// <summary>Left end of a section line, as seen in the section, the place of an elevation mark, or a corner of a callout.</summary>
         public PointMm From { get; set; }
 
-        /// <summary>Right end of a section line.</summary>
+        /// <summary>Right end of a section line, or the opposite corner of a callout.</summary>
         public PointMm To { get; set; }
 
         public double? Bottom { get; set; }
@@ -88,6 +88,9 @@ namespace RevitMCPCommandSet.Commands.Views
                 case "drafting":
                     view = ViewDrafting.Create(doc, TypeFor(doc, request, ViewFamily.Drafting));
                     break;
+                case "callout":
+                    view = CreateCallout(doc, request);
+                    break;
                 case "duplicate":
                     view = Duplicate(doc, request);
                     break;
@@ -147,6 +150,7 @@ namespace RevitMCPCommandSet.Commands.Views
                 case ViewFamily.Section: return ElementTypeGroup.ViewTypeSection;
                 case ViewFamily.Elevation: return ElementTypeGroup.ViewTypeElevation;
                 case ViewFamily.ThreeDimensional: return ElementTypeGroup.ViewType3D;
+                case ViewFamily.Detail: return ElementTypeGroup.ViewTypeDetailView;
                 default: return ElementTypeGroup.ViewTypeDrafting;
             }
         }
@@ -270,6 +274,38 @@ namespace RevitMCPCommandSet.Commands.Views
             }
 
             return view;
+        }
+
+        private static View CreateCallout(Document doc, NewView request)
+        {
+            var parent = ModelLookup.Get<View>(
+                doc, request.SourceViewId ?? throw new ArgumentException("A callout needs sourceViewId, the view it is drawn in."), "a view");
+            if (request.From == null || request.To == null)
+            {
+                throw new ArgumentException("A callout needs from and to, two opposite corners of its box.");
+            }
+
+            XYZ from = request.From.ToXyz();
+            XYZ to = request.To.ToXyz();
+            XYZ diagonal = to - from;
+            if (Math.Abs(diagonal.DotProduct(parent.RightDirection)) < 0.1 || Math.Abs(diagonal.DotProduct(parent.UpDirection)) < 0.1)
+            {
+                throw new ArgumentException(
+                    $"In '{parent.Name}', this box is less than 30 mm wide or high. In sections and elevations, the corners need z.");
+            }
+
+            // Besides details, a callout can be a plan, a section or another kind its parent allows.
+            ElementId type = request.ViewTypeId.HasValue
+                ? ModelLookup.Get<ViewFamilyType>(doc, request.ViewTypeId.Value, "a view type").Id
+                : TypeFor(doc, request, ViewFamily.Detail);
+            try
+            {
+                return ViewSection.CreateCallout(doc, parent.Id, type, from, to);
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException ex)
+            {
+                throw new ArgumentException($"Revit can't make this callout in '{parent.Name}' ({parent.ViewType}): {ex.Message}");
+            }
         }
 
         private static View Duplicate(Document doc, NewView request)
