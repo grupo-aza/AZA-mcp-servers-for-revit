@@ -6,7 +6,7 @@ import { reportsFailure } from "../utils/toolResults.js";
 export function registerCreateLineBasedElementTool(server: McpServer) {
   server.tool(
     "create_line_based_element",
-    "Create one or more line-based elements in Revit such as walls, beams, or pipes. Supports batch creation with detailed parameters including family type ID, start and end points, height, and level (levelId). All units are in millimeters (mm).",
+    "Create one or more line-based elements in Revit such as walls or beams. For pipes and conduits use create_pipes_and_conduits. Supports batch creation with detailed parameters including family type ID, start and end points, height, and level (levelId). All units are in millimeters (mm).",
     {
       data: z
         .array(

@@ -157,6 +157,16 @@
       "commandName": "set_element_parameters",
       "description": "Gravar parâmetros e conferir os valores gravados",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_pipes_and_conduits",
+      "description": "Criar tubos e eletrodutos com as conexões",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "connect_pipes_and_conduits",
+      "description": "Conectar tubos e eletrodutos que já existem",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

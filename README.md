@@ -125,8 +125,10 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `ai_element_filter` | Intelligent element querying tool for AI assistants |
 | `analyze_model_statistics` | Analyze model complexity with element counts |
 | `create_point_based_element` | Create point-based elements (door, window, furniture) |
-| `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
+| `create_line_based_element` | Create line-based elements (wall, beam) |
 | `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
+| `create_pipes_and_conduits` | Create pipes or conduits and the fittings where they meet |
+| `connect_pipes_and_conduits` | Add fittings between existing pipes or conduits |
 | `create_grid` | Create a grid system with smart spacing generation |
 | `create_level` | Create levels at specified elevations |
 | `create_room` | Create and place rooms at specified locations |
