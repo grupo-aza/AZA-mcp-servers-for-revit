@@ -15,6 +15,7 @@
         <Compile Include="..\..\commandset\Utils\PipeJunction.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PngInfo.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\RequestGate.cs" LinkBase="CommandSet" />
+        <Compile Include="..\..\plugin\Core\PipeListener.cs" LinkBase="Plugin" />
     </ItemGroup>
 
     <ItemGroup>

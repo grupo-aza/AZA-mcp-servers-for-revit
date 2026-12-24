@@ -15,12 +15,5 @@ namespace revit_mcp_plugin.Configuration
         [JsonProperty("logLevel")]
         public string LogLevel { get; set; } = "Info";
 
-        /// <summary>
-        /// <para>socket服务端口</para>
-        /// <para>Socket service port.</para>
-        /// </summary>
-        [JsonProperty("port")]
-        public int Port { get; set; } = 8080;
-
     }
 }

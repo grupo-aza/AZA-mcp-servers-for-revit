@@ -4,6 +4,7 @@ import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerChangeElementTypeTool } from "./change_element_type.js";
+import { registerChooseRevitTool } from "./choose_revit.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
 import { registerCreateDetailLinesTool } from "./create_detail_lines.js";
@@ -59,6 +60,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAnalyzeModelStatisticsTool,
   registerAnswerRevitDialogTool,
   registerChangeElementTypeTool,
+  registerChooseRevitTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
   registerCreateDetailLinesTool,

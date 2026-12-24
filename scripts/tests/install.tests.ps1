@@ -165,6 +165,7 @@ try {
     $data = Join-Path $env:LOCALAPPDATA 'AZAMCP'
     New-File (Join-Path $data 'revit-data.db') 'data'
     New-File (Join-Path $data 'connection.json') '{}'
+    New-File (Join-Path $data 'connections\1234.json') '{}'
     $output = Invoke-Script 'uninstall.ps1' 0
     Assert ($output -match '2024.*2025.*servidor') 'says what it removed'
     foreach ($year in 2024, 2025) {

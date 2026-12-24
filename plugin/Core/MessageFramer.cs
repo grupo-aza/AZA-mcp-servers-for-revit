@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 namespace revit_mcp_plugin.Core
 {
     /// <summary>
-    /// Splits a TCP byte stream into JSON messages, one per line.
+    /// Splits a byte stream into JSON messages, one per line.
     /// MCP servers released before newline framing send a single JSON object with no line break,
     /// so a buffered object that parses on its own also counts as a message.
     /// </summary>
@@ -23,7 +23,7 @@ namespace revit_mcp_plugin.Core
         }
 
         /// <summary>
-        /// Adds bytes read from the socket and returns every message they complete.
+        /// Adds bytes read from the connection and returns every message they complete.
         /// </summary>
         /// <exception cref="InvalidDataException">A message is longer than the size limit.</exception>
         public List<string> Append(byte[] buffer, int count)

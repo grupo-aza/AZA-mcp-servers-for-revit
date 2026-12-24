@@ -78,6 +78,9 @@ namespace RevitMCPCommandSet.Utils
             }
         }
 
+        /// <summary>Title of Revit's window, which names the open model and view.</summary>
+        public static string MainWindowTitle => _mainWindow == IntPtr.Zero ? null : ReadText(_mainWindow);
+
         /// <summary>The dialog blocking Revit right now, or null when Revit's main window accepts input.</summary>
         public static OpenDialog FindOpen()
         {

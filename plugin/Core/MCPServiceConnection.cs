@@ -3,7 +3,6 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using revit_mcp_plugin.Configuration;
 using System;
-using System.Net.Sockets;
 
 namespace revit_mcp_plugin.Core
 {
@@ -12,7 +11,7 @@ namespace revit_mcp_plugin.Core
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            SocketService service = SocketService.Instance;
+            ConnectionService service = ConnectionService.Instance;
 
             if (service.IsRunning)
             {
@@ -56,7 +55,7 @@ namespace revit_mcp_plugin.Core
         /// </summary>
         internal static bool Connect(UIApplication application)
         {
-            SocketService service = SocketService.Instance;
+            ConnectionService service = ConnectionService.Instance;
             try
             {
                 service.Initialize(application);
@@ -65,15 +64,10 @@ namespace revit_mcp_plugin.Core
             }
             catch (Exception ex)
             {
-                bool portInUse = ex is SocketException socketError &&
-                    socketError.SocketErrorCode == SocketError.AddressAlreadyInUse;
-
                 new TaskDialog("AZAMCP")
                 {
                     MainInstruction = "Não foi possível conectar",
-                    MainContent = portInUse
-                        ? $"A porta {service.Port} já está em uso, provavelmente por outra janela do Revit com o AZAMCP conectado. Desconecte lá e tente de novo."
-                        : "O serviço de conexão não iniciou. Veja os detalhes e tente de novo.",
+                    MainContent = "O serviço de conexão não iniciou. Veja os detalhes e tente de novo.",
                     ExpandedContent = ex.Message
                 }.Show();
                 return false;

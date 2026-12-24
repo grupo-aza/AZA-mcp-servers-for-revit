@@ -2,11 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -17,7 +14,8 @@ using revit_mcp_plugin.Utils;
 
 namespace revit_mcp_plugin.Core
 {
-    public class SocketService
+    /// <summary>Loads the enabled commands and runs the ones the MCP server asks for.</summary>
+    public class ConnectionService
     {
         // Far larger than any real request; it only stops a misbehaving client from exhausting memory.
         private const int MaxMessageLength = 16 * 1024 * 1024;
@@ -26,42 +24,33 @@ namespace revit_mcp_plugin.Core
         private const int UnauthorizedErrorCode = -32001;
         private const string DryRunPrefix = "dry_run:";
 
-        private static SocketService _instance;
-        private TcpListener _listener;
+        private static ConnectionService _instance;
+        private volatile PipeListener _listener;
         private string _token;
-        private Thread _listenerThread;
-        private bool _isRunning;
-        private int _port = 8080;
         private UIApplication _uiApp;
         private RevitCommandRegistry _commandRegistry;
         private ILogger _logger;
         private CommandExecutor _commandExecutor;
 
-        public static SocketService Instance
+        public static ConnectionService Instance
         {
             get
             {
                 if(_instance == null)
-                    _instance = new SocketService();
+                    _instance = new ConnectionService();
                 return _instance;
             }
         }
 
-        private SocketService()
+        private ConnectionService()
         {
             _logger = new Logger();
         }
 
-        public bool IsRunning => _isRunning;
+        public bool IsRunning => _listener != null;
 
         /// <summary>Commands the AI can call, loaded by Initialize.</summary>
         public int CommandCount => _commandRegistry?.GetRegisteredCommands().Count() ?? 0;
-
-        public int Port
-        {
-            get => _port;
-            set => _port = value;
-        }
 
         // 初始化
         // Initialization.
@@ -92,15 +81,6 @@ namespace revit_mcp_plugin.Core
             // Load configuration and register commands.
             ConfigurationManager configManager = new ConfigurationManager(_logger);
             configManager.LoadConfiguration();
-            
-
-            //// 从配置中读取服务端口
-            //// Read the service port from the configuration.
-            //if (configManager.Config.Settings.Port > 0)
-            //{
-            //    _port = configManager.Config.Settings.Port;
-            //}
-            _port = 8080; // 固定端口号 - Hard-wired port number.
 
             // 加载命令
             // Load command.
@@ -108,162 +88,69 @@ namespace revit_mcp_plugin.Core
                 _commandRegistry, _logger, configManager, _uiApp);
             commandManager.LoadCommands();
 
-            _logger.Info($"Socket service initialized on port {_port}");
+            _logger.Info("Connection service initialized");
         }
 
         public void Start()
         {
-            if (_isRunning) return;
+            if (IsRunning) return;
 
+            // A fresh name and token per session. The name also keeps two open Revits apart.
+            _token = GenerateToken();
+            var listener = new PipeListener($"azamcp-{Guid.NewGuid():N}", HandleClient);
+            listener.Start();
+            _listener = listener;
             try
             {
-                _isRunning = true;
-
-                // Loopback only: send_code_to_revit runs arbitrary C#, so nothing on the network may reach this port.
-                _listener = new TcpListener(IPAddress.Loopback, _port);
-                _listener.Start();
-
-                // A fresh token per session stops other local users (e.g. on a shared Citrix host) from sending commands.
-                _token = GenerateToken();
-                ConnectionInfoFile.Write(_port, _token);
-
-                _listenerThread = new Thread(ListenForClients)
-                {
-                    IsBackground = true
-                };
-                _listenerThread.Start();
+                ConnectionFile.Write(_uiApp.Application.VersionNumber, listener.Address, _token);
             }
-            catch (Exception)
+            catch
             {
-                _isRunning = false;
-                _listener?.Stop();
-                _listener = null;
-
-                // Let the ribbon button report the failure (e.g. port already in use) instead of claiming success.
+                // Without the file no client can find this Revit, so let the ribbon button report the failure.
+                Stop();
                 throw;
             }
         }
 
         public void Stop()
         {
-            if (!_isRunning) return;
+            if (!IsRunning) return;
 
-            try
-            {
-                _isRunning = false;
-
-                _listener?.Stop();
-                _listener = null;
-
-                ConnectionInfoFile.Delete();
-                _token = null;
-
-                if(_listenerThread!=null && _listenerThread.IsAlive)
-                {
-                    _listenerThread.Join(1000);
-                }
-            }
-            catch (Exception)
-            {
-                // log error
-            }
+            ConnectionFile.Delete();
+            _listener.Stop();
+            _listener = null;
+            _token = null;
         }
 
-        private void ListenForClients()
+        private void HandleClient(Stream stream)
         {
-            try
+            byte[] buffer = new byte[8192];
+            var framer = new MessageFramer(MaxMessageLength);
+            int bytesRead;
+            while (IsRunning && (bytesRead = stream.Read(buffer, 0, buffer.Length)) > 0)
             {
-                while (_isRunning)
+                List<string> messages;
+                try
                 {
-                    TcpClient client = _listener.AcceptTcpClient();
-
-                    Thread clientThread = new Thread(HandleClientCommunication)
-                    {
-                        IsBackground = true
-                    };
-                    clientThread.Start(client);
+                    messages = framer.Append(buffer, bytesRead);
                 }
-            }
-            catch (SocketException)
-            {
-                
-            }
-            catch(Exception)
-            {
-                // log
-            }
-        }
-
-        private void HandleClientCommunication(object clientObj)
-        {
-            TcpClient tcpClient = (TcpClient)clientObj;
-            NetworkStream stream = tcpClient.GetStream();
-
-            try
-            {
-                byte[] buffer = new byte[8192];
-                var framer = new MessageFramer(MaxMessageLength);
-
-                while (_isRunning && tcpClient.Connected)
+                catch (InvalidDataException ex)
                 {
-                    // 读取客户端消息
-                    // Read client messages.
-                    int bytesRead = 0;
+                    WriteResponse(stream, CreateErrorResponse(null, JsonRPCErrorCodes.InvalidRequest, ex.Message));
+                    return;
+                }
 
-                    try
+                foreach (string message in messages)
+                {
+                    // Log the size only: the message carries the session token.
+                    System.Diagnostics.Trace.WriteLine($"收到消息: {message.Length}\nReceived message: {message.Length} characters");
+
+                    WriteResponse(stream, ProcessJsonRPCRequest(message, out bool closeConnection));
+                    if (closeConnection)
                     {
-                        bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    }
-                    catch (IOException)
-                    {
-                        // 客户端断开连接
-                        // Client disconnected.
-                        break;
-                    }
-
-                    if (bytesRead == 0)
-                    {
-                        // 客户端断开连接
-                        // Client disconnected.
-                        break;
-                    }
-
-                    List<string> messages;
-                    try
-                    {
-                        messages = framer.Append(buffer, bytesRead);
-                    }
-                    catch (InvalidDataException ex)
-                    {
-                        WriteResponse(stream, CreateErrorResponse(null, JsonRPCErrorCodes.InvalidRequest, ex.Message));
-                        break;
-                    }
-
-                    foreach (string message in messages)
-                    {
-                        // Log the size only: the message carries the session token.
-                        System.Diagnostics.Trace.WriteLine($"收到消息: {message.Length}\nReceived message: {message.Length} characters");
-
-                        string response = ProcessJsonRPCRequest(message, out bool closeConnection);
-
-                        // 发送响应
-                        // Send response.
-                        WriteResponse(stream, response);
-
-                        if (closeConnection)
-                        {
-                            return;
-                        }
+                        return;
                     }
                 }
-            }
-            catch(Exception)
-            {
-                // log
-            }
-            finally
-            {
-                tcpClient.Close();
             }
         }
 
@@ -287,8 +174,8 @@ namespace revit_mcp_plugin.Core
                         (requestObject["id"] as JValue)?.Value?.ToString(),
                         UnauthorizedErrorCode,
                         "Unauthorized: the request did not include this Revit session's token. " +
-                        "Rebuild the MCP server from the same version as this plugin (see the README); it reads the token from " +
-                        ConnectionInfoFile.FilePath + "."
+                        "Use the MCP server from the same version as this plugin (see the README); it reads the token from " +
+                        ConnectionFile.Folder + "."
                     );
                 }
 
@@ -350,7 +237,6 @@ namespace revit_mcp_plugin.Core
                 // JSON解析错误
                 // JSON parsing error.
 
-                // Anything that isn't JSON, such as an HTTP request a web page sent to this port, ends the connection.
                 closeConnection = true;
                 return CreateErrorResponse(
                     null,
@@ -424,7 +310,7 @@ namespace revit_mcp_plugin.Core
             return BitConverter.ToString(bytes).Replace("-", "");
         }
 
-        private static void WriteResponse(NetworkStream stream, string response)
+        private static void WriteResponse(Stream stream, string response)
         {
             // The SDK emits compact JSON today, but its version floats. JSON escapes line breaks inside strings,
             // so any raw line break is formatting and can be dropped to keep the response on one line.

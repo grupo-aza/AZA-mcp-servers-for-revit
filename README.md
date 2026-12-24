@@ -79,10 +79,11 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 
 The plugin can run arbitrary C# through `send_code_to_revit`, so it only accepts local, authenticated connections:
 
-- It listens on `127.0.0.1:8080` only, so other machines on the network can't reach it.
-- Each time you click **Conectar**, it writes a new random token to `%LOCALAPPDATA%\AZAMCP\connection.json`. The MCP server reads that file and sends the token with every request. Requests without it are rejected.
+- It listens on a Windows named pipe that only your Windows user can open. Other users, other machines and web pages can't reach it, and it uses no network port.
+- Each time you click **Conectar**, it opens a pipe with a new random name and writes that name and a new random token to `%LOCALAPPDATA%\AZAMCP\connections`. The MCP server reads them there and sends the token with every request. Requests without it are rejected.
+- Each open Revit has its own pipe. When more than one is connected, the AI has to pick one with `choose_revit` first, so it can't change the wrong model by accident.
 
-The MCP server therefore has to run on the same machine, as the same Windows user, as Revit. Update the plugin and the MCP server together: an older MCP server gets an `Unauthorized` error from a newer plugin.
+The MCP server therefore has to run on the same machine, as the same Windows user, as Revit. Update the plugin and the MCP server together: they don't find each other if only one is from 2.0.0-beta.1.
 
 ## Supported Tools
 
@@ -132,6 +133,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
 | `get_api_help` | Look up types and members in the running Revit version's API |
 | `get_revit_status` | Read the dialog that is blocking Revit, with a picture, or say which command is still running |
+| `choose_revit` | List the open Revits and pick the one to work on |
 | `answer_revit_dialog` | Press a button of the dialog that is blocking Revit |
 | `undo_last_change` | Undo AZAMCP's last change, if nothing else changed the model since |
 | `store_project_data` | Store project metadata in local database |

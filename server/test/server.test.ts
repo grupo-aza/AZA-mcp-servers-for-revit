@@ -18,18 +18,25 @@ const TOKEN = "session-token";
 const LARGE_TEXT = "ção-é-漢字-".repeat(60_000);
 
 const appData = fs.mkdtempSync(path.join(os.tmpdir(), "azamcp-test-"));
-const connectionFile = path.join(appData, "AZAMCP", "connection.json");
+const connections = path.join(appData, "AZAMCP", "connections");
+const pipe = pipePath("revit");
 const requests: { method: string; auth?: string; length: number }[] = [];
 
 let releaseStuckCommand: (() => void) | undefined;
 let plugin: net.Server;
-let port: number;
 let client: Client;
 let transport: StdioClientTransport;
 
-function writeConnection(token: string, toPort = port) {
-  fs.mkdirSync(path.dirname(connectionFile), { recursive: true });
-  fs.writeFileSync(connectionFile, JSON.stringify({ port: toPort, token }));
+function pipePath(name: string) {
+  return process.platform === "win32"
+    ? `\\\\.\\pipe\\azamcp-test-${process.pid}-${name}`
+    : path.join(appData, `${name}.sock`);
+}
+
+/** What the plugin writes when the user clicks Conectar. The process has to exist, so tests use their own. */
+function writeConnection(token: string, toPipe = pipe, pid = process.pid) {
+  fs.mkdirSync(connections, { recursive: true });
+  fs.writeFileSync(path.join(connections, `${pid}.json`), JSON.stringify({ pid, revitVersion: "2025", pipe: toPipe, token }));
 }
 
 function reply(request: any) {
@@ -49,7 +56,7 @@ function reply(request: any) {
     return { result: { Success: false, Message: "The active view is not a plan" } };
   }
   if (request.method === "get_revit_status") {
-    return { result: { state: "waiting_for_dialog", openDialog: { title: "Revit", buttons: ["OK"] }, image: "iVBORw0KGgo=" } };
+    return { result: { window: "Revit - [Casa.rvt]", state: "waiting_for_dialog", openDialog: { title: "Revit", buttons: ["OK"] }, image: "iVBORw0KGgo=" } };
   }
   if (request.method === "send_code_to_revit" && request.params.transactionMode === "none") {
     return { result: { success: true, revitMessages: { warnings: [], errors: ["Can't keep elements joined."], dialogs: [] } } };
@@ -92,8 +99,7 @@ beforeAll(async () => {
       }
     });
   });
-  await new Promise<void>((resolve) => plugin.listen(0, "127.0.0.1", resolve));
-  port = (plugin.address() as net.AddressInfo).port;
+  await new Promise<void>((resolve) => plugin.listen(pipe, resolve));
   writeConnection(TOKEN);
 
   transport = new StdioClientTransport({
@@ -143,16 +149,31 @@ test("reports a rejected token", async () => {
 });
 
 test("reports that Revit is not listening", async () => {
-  const closed = net.createServer();
-  await new Promise<void>((resolve) => closed.listen(0, "127.0.0.1", resolve));
-  const closedPort = (closed.address() as net.AddressInfo).port;
-  await new Promise((resolve) => closed.close(resolve));
-
-  writeConnection(TOKEN, closedPort);
+  writeConnection(TOKEN, pipePath("closed"));
   const result = await call("get_current_view_info");
   writeConnection(TOKEN);
   expect(result.isError).toBe(true);
   expect(result.text).toContain("Could not connect to Revit");
+});
+
+test("says when no Revit is connected, or its plugin is too old", async () => {
+  fs.rmSync(connections, { recursive: true });
+  const none = await call("get_current_view_info");
+  const oldFile = path.join(appData, "AZAMCP", "connection.json");
+  fs.writeFileSync(oldFile, "{}");
+  const old = await call("get_current_view_info");
+  fs.rmSync(oldFile);
+  writeConnection(TOKEN);
+  expect(none.text).toContain("Conectar");
+  expect(old.text).toContain("run the AZAMCP installer again");
+});
+
+test("ignores the file a crashed Revit left behind", async () => {
+  const gone = Bun.spawn([process.execPath, "--version"], { stdout: "ignore" });
+  await gone.exited;
+  writeConnection(TOKEN, pipePath("crashed"), gone.pid);
+  expect((await call("get_current_view_info")).isError).toBe(false);
+  fs.rmSync(path.join(connections, `${gone.pid}.json`));
 });
 
 test("answers get_revit_status while another command is stuck", async () => {
@@ -242,11 +263,36 @@ test("checks the way to Revit without an AI client", async () => {
 
   expect((await run("--version")).text.trim()).toBe(packageJson.version);
   expect((await run("--check")).code).toBe(0);
-  writeConnection(TOKEN, 1);
+  writeConnection(TOKEN, pipePath("closed"));
   const failed = await run("--check");
   writeConnection(TOKEN);
   expect(failed.code).toBe(1);
   expect(failed.text).toContain("Conectar");
+});
+
+// Last to use the shared client, because a server remembers the choice.
+test("sends nothing until one of several Revits is chosen", async () => {
+  const second = process.ppid;
+  writeConnection(TOKEN, pipe, second);
+  const before = requests.length;
+  const refused = await call("delete_element", { elementIds: [1] });
+  expect(refused.isError).toBe(true);
+  expect(refused.text).toContain("choose_revit");
+  expect(requests).toHaveLength(before);
+
+  const listed = JSON.parse((await call("choose_revit")).text);
+  expect(listed.map((revit: any) => revit.pid).sort()).toEqual([process.pid, second].sort());
+  expect(listed[0]).toMatchObject({ window: "Revit - [Casa.rvt]", chosen: false });
+  expect((await call("choose_revit", { pid: 1 })).isError).toBe(true);
+
+  await call("choose_revit", { pid: second });
+  expect((await call("delete_element", { elementIds: [1] })).isError).toBe(false);
+
+  // The other one must not take its place.
+  fs.rmSync(path.join(connections, `${second}.json`));
+  const closed = await call("delete_element", { elementIds: [1] });
+  expect(closed.isError).toBe(true);
+  expect(closed.text).toContain("chosen earlier");
 });
 
 test("exits when the AI client goes away", async () => {
