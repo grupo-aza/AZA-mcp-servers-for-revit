@@ -28,12 +28,6 @@ $pkg.version = $Version
 $pkg | ConvertTo-Json -Depth 10 | Set-Content "$root/server/package.json" -NoNewline
 Write-Host "server/package.json -> $Version"
 
-# --- server/package-lock.json ---
-Push-Location "$root/server"
-npm install --package-lock-only --silent 2>$null
-Pop-Location
-Write-Host "server/package-lock.json -> $Version"
-
 # --- plugin/Properties/AssemblyInfo.cs ---
 $assemblyInfo = "$root/plugin/Properties/AssemblyInfo.cs"
 $fourPart = "$Version.0"
@@ -45,7 +39,7 @@ Write-Host "plugin/Properties/AssemblyInfo.cs -> $fourPart"
 
 # --- git commit + tag ---
 Push-Location $root
-git add server/package.json server/package-lock.json plugin/Properties/AssemblyInfo.cs
+git add server/package.json plugin/Properties/AssemblyInfo.cs
 git commit -m "$Version"
 git tag "v$Version"
 Pop-Location

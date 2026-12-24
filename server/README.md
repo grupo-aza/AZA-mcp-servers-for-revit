@@ -1,4 +1,4 @@
-# mcp-server-for-revit
+# azamcp-server
 
 MCP server for interacting with Autodesk Revit through AI assistants like Claude.
 
@@ -9,21 +9,25 @@ This package is the MCP server component of [mcp-servers-for-revit](https://gith
 
 ## Setup
 
-Build the server from this repository (Node.js 20+). The `mcp-server-for-revit` package on npm comes from the upstream project, and its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
+The server is a single executable, `azamcp-server.exe`. The PC that runs Revit needs neither Node.js nor Bun.
+
+To build it, install [Bun](https://bun.com) 1.4.5 or later on any computer (Windows, macOS or Linux) and run:
 
 ```bash
 git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
 cd AZA-mcp-servers-for-revit/server
-npm ci
-npm run build
+bun install
+bun run build
 ```
 
-In the examples below, replace `C:\path\to` with the folder where you cloned the repository.
+Copy `server/dist/azamcp-server.exe` to the PC that runs Revit, for example to `C:\AZAMCP\`. The upstream `mcp-server-for-revit` package on npm can't be used instead: its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
 
 **Claude Code**
 
+Run this in a **terminal** (not inside Claude Code):
+
 ```bash
-claude mcp add mcp-server-for-revit -- node "C:\path\to\AZA-mcp-servers-for-revit\server\build\index.js"
+claude mcp add azamcp -- "C:\AZAMCP\azamcp-server.exe"
 ```
 
 **Claude Desktop**
@@ -33,15 +37,18 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 ```json
 {
     "mcpServers": {
-        "mcp-server-for-revit": {
-            "command": "node",
-            "args": ["C:\\path\\to\\AZA-mcp-servers-for-revit\\server\\build\\index.js"]
+        "azamcp": {
+            "command": "C:\\AZAMCP\\azamcp-server.exe"
         }
     }
 }
 ```
 
+If the old `mcp-server-for-revit` entry is there, remove it, or the tools will show up twice.
+
 Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
+
+Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDATA%\AZAMCP\revit-data.db`.
 
 ## Supported Tools
 
@@ -78,9 +85,16 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 ## Development
 
 ```bash
-npm install
-npm run build
+cd server
+bun install
+bun run typecheck
+bun test
+bun run build
 ```
+
+`bun run build` writes `server/dist/azamcp-server.exe`. During development, `bun run start` runs the server straight from the source.
+
+The tests run the server against a fake Revit plugin. To test a compiled server instead, set `AZAMCP_SERVER` to its path. When you add a tool, also list it in `server/src/tools/register.ts`.
 
 ## License
 

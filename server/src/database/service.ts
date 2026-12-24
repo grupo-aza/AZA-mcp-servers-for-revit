@@ -1,4 +1,4 @@
-import { db } from './db.js';
+import { getDb } from './db.js';
 
 // Project data interface
 export interface ProjectData {
@@ -32,13 +32,13 @@ export function storeProject(data: ProjectData): number {
   const metadata = data.metadata ? JSON.stringify(data.metadata) : null;
 
   // Check if project already exists
-  const existingProject = db.prepare(
+  const existingProject = getDb().prepare(
     'SELECT id FROM projects WHERE project_name = ?'
   ).get(data.project_name) as { id: number } | undefined;
 
   if (existingProject) {
     // Update existing project
-    db.prepare(`
+    getDb().prepare(`
       UPDATE projects SET
         project_path = ?,
         project_number = ?,
@@ -63,7 +63,7 @@ export function storeProject(data: ProjectData): number {
     return existingProject.id;
   } else {
     // Insert new project
-    const result = db.prepare(`
+    const result = getDb().prepare(`
       INSERT INTO projects (
         project_name, project_path, project_number, project_address,
         client_name, project_status, author, timestamp, last_updated, metadata
@@ -90,13 +90,13 @@ export function storeRoom(projectId: number, data: RoomData): number {
   const metadata = data.metadata ? JSON.stringify(data.metadata) : null;
 
   // Check if room already exists
-  const existingRoom = db.prepare(
+  const existingRoom = getDb().prepare(
     'SELECT id FROM rooms WHERE project_id = ? AND room_id = ?'
   ).get(projectId, data.room_id) as { id: number } | undefined;
 
   if (existingRoom) {
     // Update existing room
-    db.prepare(`
+    getDb().prepare(`
       UPDATE rooms SET
         room_name = ?,
         room_number = ?,
@@ -125,7 +125,7 @@ export function storeRoom(projectId: number, data: RoomData): number {
     return existingRoom.id;
   } else {
     // Insert new room
-    const result = db.prepare(`
+    const result = getDb().prepare(`
       INSERT INTO rooms (
         project_id, room_id, room_name, room_number, department,
         level, area, perimeter, occupancy, comments, timestamp, metadata
@@ -150,7 +150,7 @@ export function storeRoom(projectId: number, data: RoomData): number {
 
 // Store multiple rooms at once
 export function storeRoomsBatch(projectId: number, rooms: RoomData[]): number {
-  const insertMany = db.transaction((roomsData: RoomData[]) => {
+  const insertMany = getDb().transaction((roomsData: RoomData[]) => {
     let count = 0;
     for (const room of roomsData) {
       storeRoom(projectId, room);
@@ -164,7 +164,7 @@ export function storeRoomsBatch(projectId: number, rooms: RoomData[]): number {
 
 // Get all projects
 export function getAllProjects() {
-  const projects = db.prepare(`
+  const projects = getDb().prepare(`
     SELECT
       id, project_name, project_path, project_number, project_address,
       client_name, project_status, author, timestamp, last_updated, metadata
@@ -182,7 +182,7 @@ export function getAllProjects() {
 
 // Get project by ID
 export function getProjectById(projectId: number) {
-  const project = db.prepare(`
+  const project = getDb().prepare(`
     SELECT
       id, project_name, project_path, project_number, project_address,
       client_name, project_status, author, timestamp, last_updated, metadata
@@ -202,7 +202,7 @@ export function getProjectById(projectId: number) {
 
 // Get project by name
 export function getProjectByName(projectName: string) {
-  const project = db.prepare(`
+  const project = getDb().prepare(`
     SELECT
       id, project_name, project_path, project_number, project_address,
       client_name, project_status, author, timestamp, last_updated, metadata
@@ -222,7 +222,7 @@ export function getProjectByName(projectName: string) {
 
 // Get rooms by project ID
 export function getRoomsByProjectId(projectId: number) {
-  const rooms = db.prepare(`
+  const rooms = getDb().prepare(`
     SELECT
       id, project_id, room_id, room_name, room_number, department,
       level, area, perimeter, occupancy, comments, timestamp, metadata
@@ -240,7 +240,7 @@ export function getRoomsByProjectId(projectId: number) {
 
 // Get all rooms with project info
 export function getAllRoomsWithProject() {
-  const rooms = db.prepare(`
+  const rooms = getDb().prepare(`
     SELECT
       r.id, r.project_id, r.room_id, r.room_name, r.room_number,
       r.department, r.level, r.area, r.perimeter, r.occupancy,
@@ -260,14 +260,14 @@ export function getAllRoomsWithProject() {
 
 // Delete project (and all its rooms due to CASCADE)
 export function deleteProject(projectId: number): boolean {
-  const result = db.prepare('DELETE FROM projects WHERE id = ?').run(projectId);
+  const result = getDb().prepare('DELETE FROM projects WHERE id = ?').run(projectId);
   return result.changes > 0;
 }
 
 // Get database statistics
 export function getStats() {
-  const projectCount = db.prepare('SELECT COUNT(*) as count FROM projects').get() as { count: number };
-  const roomCount = db.prepare('SELECT COUNT(*) as count FROM rooms').get() as { count: number };
+  const projectCount = getDb().prepare('SELECT COUNT(*) as count FROM projects').get() as { count: number };
+  const roomCount = getDb().prepare('SELECT COUNT(*) as count FROM rooms').get() as { count: number };
 
   return {
     total_projects: projectCount.count,

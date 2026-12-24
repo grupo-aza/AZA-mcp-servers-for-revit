@@ -1,22 +1,31 @@
-import Database from 'better-sqlite3';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
+import { Database } from "bun:sqlite";
+import fs from "fs";
+import path from "path";
+import { getAppDataDirectory } from "../utils/appData.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+let connection: Database | undefined;
 
-// Database path (stored in project root)
-const DB_PATH = join(__dirname, '..', '..', 'revit-data.db');
+/**
+ * Opened on first use, so a database problem only affects the storage tools and not the
+ * whole server. The file lives in the user's app data: inside a standalone executable the
+ * source folder is virtual and nothing can be written next to it.
+ */
+export function getDb(): Database {
+  if (!connection) {
+    const directory = getAppDataDirectory();
+    fs.mkdirSync(directory, { recursive: true });
 
-// Initialize database connection
-export const db = new Database(DB_PATH);
+    const db = new Database(path.join(directory, "revit-data.db"), { create: true });
+    // Several AI clients can each run a server against the same file.
+    db.exec("PRAGMA busy_timeout = 5000");
+    db.exec("PRAGMA foreign_keys = ON");
+    initializeDatabase(db);
+    connection = db;
+  }
+  return connection;
+}
 
-// Enable foreign keys
-db.pragma('foreign_keys = ON');
-
-// Initialize database schema
-export function initializeDatabase() {
+function initializeDatabase(db: Database) {
   // Create projects table
   db.exec(`
     CREATE TABLE IF NOT EXISTS projects (
@@ -63,8 +72,3 @@ export function initializeDatabase() {
     CREATE INDEX IF NOT EXISTS idx_rooms_room_number ON rooms(room_number);
   `);
 }
-
-// Initialize on module load
-initializeDatabase();
-
-export default db;
