@@ -107,6 +107,9 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `create_level` | Create levels at specified elevations |
 | `create_room` | Create and place rooms at specified locations |
 | `create_openings` | Cut openings in walls, floors, roofs and ceilings, and shafts through several floors |
+| `create_stairs` | Create straight, L and U stairs between two levels, with risers and treads that fit the rule |
+| `create_railings` | Create railings along a path or on a stair or ramp |
+| `check_stairs` | Check risers, treads, widths and landings of the stairs against NBR 9050 |
 | `create_room_separators` | Divide a space into rooms where there is no wall |
 | `create_room_floors` | Create a finish floor in each room, with a type chosen by the room's name |
 | `create_area_plans` | Create area plans with their boundaries, areas and tags |

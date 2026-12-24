@@ -27,6 +27,7 @@
         <Compile Include="..\..\commandset\Utils\RequestGate.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\RoomChords.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\SharedLines.cs" LinkBase="CommandSet" />
+        <Compile Include="..\..\commandset\Utils\StairLayout.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\plugin\Core\PipeListener.cs" LinkBase="Plugin" />
     </ItemGroup>
 
