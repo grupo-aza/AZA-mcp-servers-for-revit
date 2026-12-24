@@ -100,7 +100,7 @@ namespace RevitMCPCommandSet.Utils
 
             // A member name on its own: find the types that declare it.
             List<Type> declaring = _types
-                .Where(t => Members(t, false).Any(m => string.Equals(m.Name, memberName, StringComparison.OrdinalIgnoreCase)))
+                .Where(t => t.GetMembers(Declared).Any(m => string.Equals(m.Name, memberName, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
             if (dot < 0 && declaring.Count > 0)
             {
@@ -158,7 +158,7 @@ namespace RevitMCPCommandSet.Utils
                 Found = true,
                 Types = types.Select(type =>
                 {
-                    List<MemberInfo> members = Members(type, includeInherited).Where(matches).ToList();
+                    List<MemberInfo> members = Members(type, includeInherited, matches).ToList();
                     return new TypeInfo
                     {
                         Name = FullName(type),
@@ -179,11 +179,11 @@ namespace RevitMCPCommandSet.Utils
             };
         }
 
-        private static IEnumerable<MemberInfo> Members(Type type, bool includeInherited)
+        private static IEnumerable<MemberInfo> Members(Type type, bool includeInherited, Func<MemberInfo, bool> matches = null)
         {
             if (type.IsEnum)
             {
-                return type.GetFields(BindingFlags.Public | BindingFlags.Static);
+                return type.GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => matches == null || matches(f));
             }
 
             IEnumerable<Type> sources = new[] { type };
@@ -196,7 +196,7 @@ namespace RevitMCPCommandSet.Utils
             return sources
                 .SelectMany(t => t.GetMembers(Declared))
                 .Where(m => !(m is MethodBase method) || method.IsConstructor ? m.MemberType != MemberTypes.Constructor || m.DeclaringType == type : !method.IsSpecialName)
-                .Where(m => m.MemberType != MemberTypes.NestedType)
+                .Where(m => m.MemberType != MemberTypes.NestedType && (matches == null || matches(m)))
                 .GroupBy(m => Signature(m))
                 .Select(g => g.First())
                 .OrderBy(m => m.MemberType)
@@ -212,6 +212,19 @@ namespace RevitMCPCommandSet.Utils
         }
 
         private static string Signature(MemberInfo member)
+        {
+            try
+            {
+                return ReadSignature(member);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is TypeLoadException || ex is BadImageFormatException)
+            {
+                // The signature uses a type from an assembly that isn't available. Still list the member.
+                return $"{member.Name} (signature unavailable: {ex.Message})";
+            }
+        }
+
+        private static string ReadSignature(MemberInfo member)
         {
             switch (member)
             {
