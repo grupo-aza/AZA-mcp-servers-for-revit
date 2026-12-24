@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { addDryRunOption } from "../utils/dryRun.js";
 import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
+import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
@@ -43,6 +44,7 @@ import { registerUndoLastChangeTool } from "./undo_last_change.js";
 export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAIElementFilterTool,
   registerAnalyzeModelStatisticsTool,
+  registerAnswerRevitDialogTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
   registerCreateDimensionsTool,

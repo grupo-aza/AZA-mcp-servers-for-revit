@@ -55,7 +55,7 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
             }
             catch (Exception ex)
             {
-                throw new Exception($"执行代码失败: {ex.Message}", ex);
+                throw new Exception($"{ex.Message}", ex);
             }
         }
     }

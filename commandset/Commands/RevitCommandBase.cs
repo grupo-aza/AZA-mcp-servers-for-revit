@@ -62,9 +62,12 @@ namespace RevitMCPCommandSet.Commands
         /// <summary>What this request does to the model. Override it in every command that changes something.</summary>
         protected virtual ModelAccess GetModelAccess(JObject parameters) => ModelAccess.ReadOnly;
 
+        /// <summary>False only for a command whose purpose is to show the user a dialog.</summary>
+        protected virtual bool AnswersDialogs => true;
+
         /// <summary>
         /// Entry point the plugin calls. Runs the command's own Execute and adds what changed in the model,
-        /// as "modelChanges", to its result.
+        /// as "modelChanges", and what Revit had to say, as "revitMessages", to its result.
         /// </summary>
         object IRevitCommand.Execute(JObject parameters, string requestId)
         {
@@ -88,14 +91,25 @@ namespace RevitMCPCommandSet.Commands
                     request.Report = new ModelChangeReport { DryRun = true, Note = "The command ended before it reached the model." };
                 }
 
-                if (request.Report == null)
+                bool hasMessages = request.Guard?.HasMessages == true;
+                if (request.Report == null && !hasMessages)
                 {
                     return result;
                 }
 
                 JToken json = result == null ? JValue.CreateNull() : JToken.FromObject(result);
                 JObject response = json as JObject ?? new JObject { ["result"] = json };
-                response["modelChanges"] = JObject.FromObject(request.Report, CamelCase);
+                if (request.Report != null)
+                {
+                    response["modelChanges"] = JObject.FromObject(request.Report, CamelCase);
+                }
+
+                if (hasMessages)
+                {
+                    response["revitMessages"] = JObject.FromObject(
+                        new { request.Guard.Warnings, request.Guard.Errors, request.Guard.Dialogs }, CamelCase);
+                }
+
                 return response;
             }
             finally
@@ -158,7 +172,7 @@ namespace RevitMCPCommandSet.Commands
                 {
                     throw new TimeoutException(
                         $"Revit can't start '{CommandName}' because it is blocked by {dialog}. The request was cancelled and nothing was changed. " +
-                        "Ask the user to answer or close that window, then try again.");
+                        "Call get_revit_status to read that window, then answer it with answer_revit_dialog or ask the user, and try again.");
                 }
 
                 throw new TimeoutException(
@@ -197,19 +211,31 @@ namespace RevitMCPCommandSet.Commands
                 }
 
                 Exception error = null;
+                var request = (ModelRequest)run.Context;
                 _running = new RunningCommand { Name = Owner.CommandName, StartedAt = DateTime.Now };
+                CommandGuard guard = CommandGuard.Begin(app, Owner.AnswersDialogs);
+                request.Guard = guard;
                 try
                 {
-                    ModelSession.Run(
-                        app, Owner.CommandName, (ModelRequest)run.Context, () => ((IExternalEventHandler)Inner).Execute(app));
+                    ModelSession.Run(app, Owner.CommandName, request, () =>
+                    {
+                        ((IExternalEventHandler)Inner).Execute(app);
+
+                        // Commands that manage their own transactions may have kept some, so they only report it.
+                        if (request.Access != ModelAccess.ChangesOnItsOwn)
+                        {
+                            guard.ThrowIfRolledBack();
+                        }
+                    });
                 }
                 catch (Exception ex)
                 {
                     // Keep handler exceptions out of Revit; RaiseAndWaitForCompletion rethrows them to the caller.
-                    error = ex;
+                    error = guard.Dialogs.Count == 0 ? ex : new InvalidOperationException(ex.Message + guard.DescribeDialogs(), ex);
                 }
                 finally
                 {
+                    guard.Dispose();
                     _running = null;
                     Gate.Finish(run, error);
                 }

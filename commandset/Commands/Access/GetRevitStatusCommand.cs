@@ -23,6 +23,13 @@ namespace RevitMCPCommandSet.Commands.Access
         public object Execute(JObject parameters, string requestId)
         {
             RevitDialogs.OpenDialog dialog = RevitDialogs.FindOpen();
+            byte[] image = null;
+            if (dialog != null && dialog.Handle != IntPtr.Zero)
+            {
+                DialogReader.ReadFully(dialog);
+                image = DialogReader.Capture(dialog);
+            }
+
             RevitDialogs.ShownMessage last = RevitDialogs.LastMessage;
             RevitCommandBase.RunningCommand running = RevitCommandBase.Running;
 
@@ -31,7 +38,7 @@ namespace RevitMCPCommandSet.Commands.Access
                 revitVersion = _revitVersion,
                 state = dialog != null ? "waiting_for_dialog" : running != null ? "running_command" : "ready_or_busy_with_user",
                 message = dialog != null
-                    ? $"Revit is blocked by {dialog}. Ask the user to answer or close it; commands can't run until then."
+                    ? $"Revit is blocked by {dialog}. Commands can't run until it is answered."
                     : running != null
                         ? $"Revit is running '{running.Name}'."
                         : "No dialog is open and no AZAMCP command is running. If commands still don't start, the user is probably in the middle of a Revit command or edit mode and needs to finish it.",
@@ -42,7 +49,8 @@ namespace RevitMCPCommandSet.Commands.Access
                     message = last.Message,
                     dialogId = last.DialogId,
                     secondsAgo = Math.Round((DateTime.Now - last.ShownAt).TotalSeconds)
-                }
+                },
+                image = image == null ? null : Convert.ToBase64String(image)
             };
         }
     }

@@ -11,6 +11,7 @@
     <ItemGroup>
         <Compile Include="..\..\commandset\Utils\ApiLookup.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\ChangeJournal.cs" LinkBase="CommandSet" />
+        <Compile Include="..\..\commandset\Utils\DialogAnswers.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PipeJunction.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PngInfo.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\RequestGate.cs" LinkBase="CommandSet" />

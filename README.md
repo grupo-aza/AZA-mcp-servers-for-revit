@@ -118,7 +118,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
 | `get_api_help` | Look up types and members in the running Revit version's API |
-| `get_revit_status` | Say which dialog or command is keeping Revit from answering |
+| `get_revit_status` | Read the dialog that is blocking Revit, with a picture, or say which command is still running |
+| `answer_revit_dialog` | Press a button of the dialog that is blocking Revit |
 | `undo_last_change` | Undo AZAMCP's last change, if nothing else changed the model since |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |
@@ -129,6 +130,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 ### Rehearsing and undoing changes
 
 Every tool that changes the model takes `dryRun`. Revit then makes the change, reports what it would add, modify and delete, and rolls it back. `operate_element` can't rehearse `Select` and `SelectionBox`, which only affect what is shown on screen. In `send_code_to_revit`, only changes to the model are rolled back, not files the code writes.
+
+While a command runs, Revit doesn't stop on error windows. Warnings are accepted, errors undo the command, and any other dialog is declined; the reply to the AI says what each one said.
 
 Each change is one step in Revit's undo list, named `AZAMCP: <command>`. `undo_last_change` takes back the last one, and refuses if anything else has changed the model since.
 

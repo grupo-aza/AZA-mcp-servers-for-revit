@@ -31,6 +31,9 @@ namespace RevitMCPCommandSet.Utils
 
         /// <summary>Null when the command didn't change the model.</summary>
         public ModelChangeReport Report { get; set; }
+
+        /// <summary>The failures and dialogs Revit raised while the command ran. Null until it runs.</summary>
+        public CommandGuard Guard { get; set; }
     }
 
     public sealed class ModelChangeReport

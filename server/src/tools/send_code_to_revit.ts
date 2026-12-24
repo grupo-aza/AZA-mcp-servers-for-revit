@@ -12,7 +12,7 @@ const transactionModeSchema = z
 export function registerSendCodeToRevitTool(server: McpServer) {
   server.tool(
     "send_code_to_revit",
-    "Send C# code to Revit for execution. The code will be inserted into a template with access to the Revit Document and parameters. Your code should be written to work within the Execute method of the template. Check any API member you are not certain about with get_api_help first.",
+    "Send C# code to Revit for execution. The code will be inserted into a template with access to the Revit Document and parameters. Your code should be written to work within the Execute method of the template. Check any API member you are not certain about with get_api_help first. Errors, warnings and dialogs Revit raises while it runs come back in the reply instead of stopping Revit; an error undoes the change.",
     {
       code: z
         .string()
@@ -46,6 +46,20 @@ export function registerSendCodeToRevitTool(server: McpServer) {
               {
                 type: "text",
                 text: `Code execution failed: ${response.errorMessage}`,
+              },
+            ],
+            isError: true,
+          };
+        }
+
+        // With transactionMode "none" the snippet can end normally although Revit refused one of its transactions.
+        const rejected: string[] = response?.revitMessages?.errors ?? [];
+        if (rejected.length > 0) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: `The code ran to the end, but Revit rejected and rolled back at least one transaction: ${rejected.join(" | ")}\nWhat it returned: ${JSON.stringify(response, null, 2)}`,
               },
             ],
             isError: true,
