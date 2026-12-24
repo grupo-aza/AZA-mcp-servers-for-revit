@@ -202,7 +202,7 @@ namespace RevitMCPCommandSet.Services.Parameters
                     break;
 
                 case StorageType.Double when value.Type == JTokenType.Integer || value.Type == JTokenType.Float:
-                    double number = ToInternal(target, value.Value<double>(), out string unit);
+                    double number = ParameterUnits.ToInternal(target, value.Value<double>(), out string unit);
                     item.Result.Unit = unit;
                     item.Expected = number;
                     accepted = target.Set(number);
@@ -292,38 +292,6 @@ namespace RevitMCPCommandSet.Services.Parameters
         private static string Display(Parameter parameter) =>
             (parameter.StorageType == StorageType.String ? parameter.AsString() : parameter.AsValueString())
             ?? Stored(parameter)?.ToString();
-
-        /// <summary>Takes a plain number to be in the unit the project displays for this parameter.</summary>
-        private static double ToInternal(Parameter parameter, double value, out string unit)
-        {
-#if REVIT2022_OR_GREATER
-            ForgeTypeId displayed;
-#else
-            DisplayUnitType displayed;
-#endif
-            try
-            {
-#if REVIT2022_OR_GREATER
-                displayed = parameter.GetUnitTypeId();
-#else
-                displayed = parameter.DisplayUnitType;
-#endif
-            }
-            catch (Autodesk.Revit.Exceptions.InvalidOperationException)
-            {
-                // Plain numbers have no unit.
-                unit = null;
-                return value;
-            }
-
-            unit = LabelUtils
-#if REVIT2022_OR_GREATER
-                .GetLabelForUnit(displayed);
-#else
-                .GetLabelFor(displayed);
-#endif
-            return UnitUtils.ConvertToInternalUnits(value, displayed);
-        }
 
         public bool WaitForCompletion(int timeoutMilliseconds = 10000) => throw new NotSupportedException();
 

@@ -18,6 +18,7 @@ import { registerCreateLineBasedElementTool } from "./create_line_based_element.
 import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
 import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
 import { registerCreateRoomTool } from "./create_room.js";
+import { registerCreateScheduleTool } from "./create_schedule.js";
 import { registerCreateSheetsTool } from "./create_sheets.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
 import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_element.js";
@@ -26,6 +27,7 @@ import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
 import { registerEditFamilyTool } from "./edit_family.js";
+import { registerEditScheduleTool } from "./edit_schedule.js";
 import { registerExportDwgTool } from "./export_dwg.js";
 import { registerExportIfcTool } from "./export_ifc.js";
 import { registerExportPdfTool } from "./export_pdf.js";
@@ -90,6 +92,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
+  registerCreateScheduleTool,
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
@@ -98,6 +101,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerDeleteElementTool,
   registerDimensionGridsTool,
   registerEditFamilyTool,
+  registerEditScheduleTool,
   registerExportDwgTool,
   registerExportIfcTool,
   registerExportPdfTool,
@@ -156,6 +160,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
   registerCreateRoomTool,
+  registerCreateScheduleTool,
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
@@ -163,6 +168,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerEditScheduleTool,
   registerInsertOnPipesTool,
   registerJoinElementsTool,
   registerLinkFilesTool,
