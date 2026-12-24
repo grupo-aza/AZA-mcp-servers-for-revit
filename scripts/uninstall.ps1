@@ -55,8 +55,10 @@ try {
 
     if (Test-Path $programDir) {
         # Windows can't delete the server while an AI client is running it.
+        # Matched by the end of the path, because Windows may report the user's folder by its short name.
+        $session = (Get-Process -Id $PID).SessionId
         $running = @(Get-Process azamcp-server* -ErrorAction SilentlyContinue |
-            Where-Object { $_.Path -and (Split-Path $_.Path) -eq $programDir })
+            Where-Object { $_.SessionId -eq $session -and $_.Path -like '*\Programs\AZAMCP\azamcp-server*' })
         if ($running.Count -gt 0) {
             $running | Stop-Process -Force
             $running | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue

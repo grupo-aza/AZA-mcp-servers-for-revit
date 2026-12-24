@@ -24,7 +24,10 @@ function Assert($condition, $what) {
 }
 
 function Invoke-Script($name, $expectedCode) {
-    $output = & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $scripts $name) @args | Out-String
+    # Windows gives every new process the real ProgramFiles, so the throwaway one is set from inside.
+    $quoted = $args | ForEach-Object { if ("$_" -like '-*') { $_ } else { "'$_'" } }
+    $command = "`$env:ProgramFiles = '$programFiles'; & '$(Join-Path $scripts $name)' $quoted; exit `$LASTEXITCODE"
+    $output = & $shell -NoProfile -ExecutionPolicy Bypass -Command $command | Out-String
     $code = $LASTEXITCODE
     if ($code -ne $expectedCode) { throw "FAILED: $name $args returned $code instead of $expectedCode`n$output" }
     Write-Host "  ok: $name $args returned $code"
@@ -64,14 +67,14 @@ function Get-Enabled($year) {
 }
 
 $saved = @{}
-'APPDATA', 'LOCALAPPDATA', 'ProgramFiles', 'OS' | ForEach-Object { $saved[$_] = [Environment]::GetEnvironmentVariable($_) }
+'APPDATA', 'LOCALAPPDATA', 'OS' | ForEach-Object { $saved[$_] = [Environment]::GetEnvironmentVariable($_) }
 $running = $null
 try {
     $env:APPDATA = Join-Path $root 'Roaming'
     $env:LOCALAPPDATA = Join-Path $root 'Local'
-    $env:ProgramFiles = Join-Path $root 'Program Files'
+    $programFiles = Join-Path $root 'Program Files'
     $env:OS = 'Windows_NT'
-    New-Item $env:APPDATA, $env:LOCALAPPDATA, $env:ProgramFiles -ItemType Directory -Force | Out-Null
+    New-Item $env:APPDATA, $env:LOCALAPPDATA, $programFiles -ItemType Directory -Force | Out-Null
     $addins = Join-Path $env:APPDATA 'Autodesk\Revit\Addins'
     $programDir = Join-Path $env:LOCALAPPDATA 'Programs\AZAMCP'
     $installedServer = Join-Path $programDir 'azamcp-server.exe'
@@ -86,8 +89,8 @@ try {
     Assert ($output -match 'Nenhum Revit') 'says that no Revit was found'
 
     Write-Host 'First install, over the upstream project'
-    New-File (Join-Path $env:ProgramFiles 'Autodesk\Revit 2024\Revit.exe') ''
-    New-File (Join-Path $env:ProgramFiles 'Autodesk\Revit 2025\Revit.exe') ''
+    New-File (Join-Path $programFiles 'Autodesk\Revit 2024\Revit.exe') ''
+    New-File (Join-Path $programFiles 'Autodesk\Revit 2025\Revit.exe') ''
     New-File (Join-Path $addins '2025\mcp-servers-for-revit.addin') 'upstream'
     New-File (Join-Path $addins '2025\Outro.addin') 'someone else'
     New-File (Join-Path $addins '2023\mcp-servers-for-revit.addin') 'upstream'

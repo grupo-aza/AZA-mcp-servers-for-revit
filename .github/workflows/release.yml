@@ -43,6 +43,11 @@ jobs:
           $env:AZAMCP_SERVER = "$PWD/dist/azamcp-server.exe"
           bun test
 
+      # Before the long builds, so that a problem shows up early.
+      - name: Test the installer
+        run: ./scripts/tests/install.tests.ps1 -Server server/dist/azamcp-server.exe
+        shell: powershell
+
       # ---------------------------------------------------------------
       # Build Plugin + CommandSet via combined solution
       # The commandset's DeployCommandSet target automatically copies
