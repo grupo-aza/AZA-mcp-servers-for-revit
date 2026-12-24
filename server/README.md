@@ -4,51 +4,18 @@ MCP server for interacting with Autodesk Revit through AI assistants like Claude
 
 This is the MCP server of [AZAMCP](../README.md). It exposes Revit operations as tools that AI clients can call, and talks to the AZAMCP plugin inside Revit over a local TCP socket.
 
-> [!NOTE]
-> The AZAMCP plugin must be installed and connected in Revit. See the [project README](../README.md).
-
 ## Setup
 
-The server is a single executable, `azamcp-server.exe`. The PC that runs Revit needs neither Node.js nor Bun.
+The [project README](../README.md#installation) shows how to install the server and the plugin together. The server is a single executable, `azamcp-server.exe`, so the PC that runs Revit needs neither Node.js nor Bun.
 
 To build it, install [Bun](https://bun.com) 1.4.5 or later on any computer (Windows, macOS or Linux) and run:
 
 ```bash
-git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
-cd AZA-mcp-servers-for-revit/server
 bun install
 bun run build
 ```
 
-Copy `server/dist/azamcp-server.exe` to the PC that runs Revit, for example to `C:\AZAMCP\`. The upstream `mcp-server-for-revit` package on npm can't be used instead: its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
-
-**Claude Code**
-
-Run this in a **terminal** (not inside Claude Code):
-
-```bash
-claude mcp add azamcp -- "C:\AZAMCP\azamcp-server.exe"
-```
-
-**Claude Desktop**
-
-Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_config.json`:
-
-```json
-{
-    "mcpServers": {
-        "azamcp": {
-            "command": "C:\\AZAMCP\\azamcp-server.exe"
-        }
-    }
-}
-```
-
-If the old `mcp-server-for-revit` entry is there, remove it, or the tools will show up twice.
-
-Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
-
-Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDATA%\AZAMCP\revit-data.db`.
+Without options, it speaks MCP over stdio. `--version` prints its version, and `--check` tests the connection to Revit and exits with 0 if Revit answered.
 
 ## Supported Tools
 

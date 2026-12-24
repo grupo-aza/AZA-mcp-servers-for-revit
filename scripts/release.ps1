@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('^\d+\.\d+\.\d+$')]
+    [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')]
     [string]$Version
 )
 
@@ -30,7 +30,7 @@ Write-Host "server/package.json -> $Version"
 
 # --- plugin/Properties/AssemblyInfo.cs ---
 $assemblyInfo = "$root/plugin/Properties/AssemblyInfo.cs"
-$fourPart = "$Version.0"
+$fourPart = "$($Version -replace '-.*').0" # Assembly versions are numbers only.
 (Get-Content $assemblyInfo -Raw) `
     -replace 'AssemblyVersion\("[^"]+"\)',    "AssemblyVersion(`"$fourPart`")" `
     -replace 'AssemblyFileVersion\("[^"]+"\)', "AssemblyFileVersion(`"$fourPart`")" |

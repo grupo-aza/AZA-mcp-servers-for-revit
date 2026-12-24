@@ -5,11 +5,15 @@ import fs from "fs";
 import net from "net";
 import os from "os";
 import path from "path";
+import packageJson from "../package.json" with { type: "json" };
 import { rehearsableTools, toolRegistrations } from "../src/tools/register.js";
 
 // Runs the real server over stdio against a fake Revit plugin.
 // Set AZAMCP_SERVER to a compiled executable to test that instead of the source.
 const executable = process.env.AZAMCP_SERVER;
+const serverCommand = executable
+  ? [executable]
+  : [process.execPath, path.join(import.meta.dir, "..", "src", "index.ts")];
 const TOKEN = "session-token";
 const LARGE_TEXT = "ção-é-漢字-".repeat(60_000);
 
@@ -87,8 +91,8 @@ beforeAll(async () => {
   writeConnection(TOKEN);
 
   transport = new StdioClientTransport({
-    command: executable ?? process.execPath,
-    args: executable ? [] : [path.join(import.meta.dir, "..", "src", "index.ts")],
+    command: serverCommand[0],
+    args: serverCommand.slice(1),
     env: { ...(process.env as Record<string, string>), LOCALAPPDATA: appData },
     stderr: "ignore",
   });
@@ -208,11 +212,31 @@ test("stores and updates projects and rooms in the user's app data", async () =>
   expect(fs.existsSync(path.join(appData, "AZAMCP", "revit-data.db"))).toBe(true);
 });
 
+test("checks the way to Revit without an AI client", async () => {
+  const run = async (option: string) => {
+    const child = Bun.spawn([...serverCommand, option], {
+      stdout: "pipe",
+      env: { ...process.env, LOCALAPPDATA: appData },
+    });
+    return { text: await new Response(child.stdout).text(), code: await child.exited };
+  };
+
+  expect((await run("--version")).text.trim()).toBe(packageJson.version);
+  expect((await run("--check")).code).toBe(0);
+  writeConnection(TOKEN, 1);
+  const failed = await run("--check");
+  writeConnection(TOKEN);
+  expect(failed.code).toBe(1);
+  expect(failed.text).toContain("Conectar");
+});
+
 test("exits when the AI client goes away", async () => {
-  const child = Bun.spawn(
-    executable ? [executable] : [process.execPath, path.join(import.meta.dir, "..", "src", "index.ts")],
-    { stdin: "pipe", stdout: "ignore", stderr: "ignore", env: { ...process.env, LOCALAPPDATA: appData } }
-  );
+  const child = Bun.spawn(serverCommand, {
+    stdin: "pipe",
+    stdout: "ignore",
+    stderr: "ignore",
+    env: { ...process.env, LOCALAPPDATA: appData },
+  });
   await Bun.sleep(300);
   child.stdin.end();
   const outcome = await Promise.race([child.exited, Bun.sleep(3000).then(() => "still running")]);

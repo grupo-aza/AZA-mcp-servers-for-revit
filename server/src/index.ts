@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerTools } from "./tools/register.js";
+import { runRevitCommand } from "./utils/runRevitCommand.js";
 import packageJson from "../package.json" with { type: "json" };
 
 // Bundled at build time, so the version clients see always matches this build.
@@ -24,7 +25,21 @@ async function main() {
   console.error(`AZAMCP server ${version} ready`);
 }
 
-main().catch((error) => {
+/** Lets an installer, or the AI that ran it, test the way to Revit before any MCP client is set up. */
+async function check() {
+  const result = await runRevitCommand("get_revit_status", {}, { skipQueue: true });
+  console.log(result.content[0].text);
+  console.log(result.isError ? "AZAMCP is not connected to Revit." : "AZAMCP is connected to Revit.");
+  process.exit(result.isError ? 1 : 0);
+}
+
+const option = process.argv[2];
+if (option === "--version") {
+  console.log(version);
+  process.exit(0);
+}
+
+(option === "--check" ? check() : main()).catch((error) => {
   console.error("Error starting the AZAMCP server:", error);
   process.exit(1);
 });
