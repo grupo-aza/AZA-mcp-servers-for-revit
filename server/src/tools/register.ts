@@ -27,6 +27,7 @@ import { registerOperateElementTool } from "./operate_element.js";
 import { registerQueryStoredDataTool } from "./query_stored_data.js";
 import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
+import { registerSetElementParametersTool } from "./set_element_parameters.js";
 import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
@@ -63,6 +64,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerQueryStoredDataTool,
   registerSayHelloTool,
   registerSendCodeToRevitTool,
+  registerSetElementParametersTool,
   registerStoreProjectDataTool,
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
@@ -85,6 +87,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerDimensionGridsTool,
   registerOperateElementTool,
   registerSendCodeToRevitTool,
+  registerSetElementParametersTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
 ]);
