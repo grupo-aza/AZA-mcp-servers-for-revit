@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { addDryRunOption } from "../utils/dryRun.js";
 import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerColorElementsTool } from "./color_elements.js";
@@ -30,6 +31,7 @@ import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
 import { registerTagAllWallsTool } from "./tag_all_walls.js";
+import { registerUndoLastChangeTool } from "./undo_last_change.js";
 
 // Listed by hand because a standalone executable has no tools folder to scan at runtime.
 // test/register.test.ts fails if a tool file is missing here.
@@ -65,10 +67,31 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
+  registerUndoLastChangeTool,
 ];
 
+/** Tools whose changes to the model can be rehearsed first. Their commands override GetModelAccess in the plugin. */
+export const rehearsableTools = new Set<(server: McpServer) => void>([
+  registerColorElementsTool,
+  registerCreateDimensionsTool,
+  registerCreateGridTool,
+  registerCreateLevelTool,
+  registerCreateLineBasedElementTool,
+  registerCreatePointBasedElementTool,
+  registerCreateRoomTool,
+  registerCreateStructuralFramingSystemTool,
+  registerCreateSurfaceBasedElementTool,
+  registerDeleteElementTool,
+  registerDimensionGridsTool,
+  registerOperateElementTool,
+  registerSendCodeToRevitTool,
+  registerTagAllRoomsTool,
+  registerTagAllWallsTool,
+]);
+
 export function registerTools(server: McpServer) {
+  const withDryRun = addDryRunOption(server);
   for (const register of toolRegistrations) {
-    register(server);
+    register(rehearsableTools.has(register) ? withDryRun : server);
   }
 }

@@ -1,5 +1,6 @@
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPCommandSet.Services.Architecture;
 using LevelCreationInfo = RevitMCPCommandSet.Models.Architecture.LevelInfo;
@@ -17,6 +18,8 @@ namespace RevitMCPCommandSet.Commands.Architecture
         /// Command name - must match the MCP tool name
         /// </summary>
         public override string CommandName => "create_level";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// Constructor

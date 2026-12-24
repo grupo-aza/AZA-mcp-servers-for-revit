@@ -23,6 +23,7 @@ namespace revit_mcp_plugin.Core
 
         // JSON-RPC reserves -32000 to -32099 for server-defined errors.
         private const int UnauthorizedErrorCode = -32001;
+        private const string DryRunPrefix = "dry_run:";
 
         private static SocketService _instance;
         private TcpListener _listener;
@@ -300,20 +301,38 @@ namespace revit_mcp_plugin.Core
                     );
                 }
 
+                // A rehearsal comes under its own method name, so a plugin that doesn't know about rehearsals
+                // refuses it instead of ignoring the option and changing the model.
+                bool dryRun = request.Method.StartsWith(DryRunPrefix, StringComparison.Ordinal);
+                string commandName = dryRun ? request.Method.Substring(DryRunPrefix.Length) : request.Method;
+
                 // 查找命令
                 // Search for the command in the registry.
-                if (!_commandRegistry.TryGetCommand(request.Method, out var command))
+                if (!_commandRegistry.TryGetCommand(commandName, out var command))
                 {
                     return CreateErrorResponse(request.Id, JsonRPCErrorCodes.MethodNotFound,
-                        $"Revit has no active command named '{request.Method}'. If it's new in this version, ask the user to turn it on " +
+                        $"Revit has no active command named '{commandName}'. If it's new in this version, ask the user to turn it on " +
                         "in Revit: Add-Ins (Complementos) tab, AZAMCP panel, Configurações.");
+                }
+
+                JObject parameters = request.GetParamsObject() ?? new JObject();
+                if (dryRun)
+                {
+                    // Command sets are separate DLLs that share only the SDK, so look the property up by name.
+                    if (!(command.GetType().GetProperty("SupportsDryRun")?.GetValue(command) is true))
+                    {
+                        return CreateErrorResponse(request.Id, JsonRPCErrorCodes.InvalidRequest,
+                            $"'{commandName}' can't be rehearsed, so nothing was run. Call it without dryRun.");
+                    }
+
+                    parameters["dryRun"] = true;
                 }
 
                 // 执行命令
                 // Execute command.
                 try
                 {                
-                    object result = command.Execute(request.GetParamsObject(), request.Id);
+                    object result = command.Execute(parameters, request.Id);
 
                     return CreateSuccessResponse(request.Id, result);
                 }

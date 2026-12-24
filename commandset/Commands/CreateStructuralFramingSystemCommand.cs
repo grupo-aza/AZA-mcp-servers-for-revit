@@ -2,6 +2,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Models.Structure;
 using RevitMCPCommandSet.Services;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands
@@ -14,6 +15,8 @@ namespace RevitMCPCommandSet.Commands
         /// Command name for MCP protocol
         /// </summary>
         public override string CommandName => "create_structural_framing_system";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// Constructor

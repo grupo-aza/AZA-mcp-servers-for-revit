@@ -2,6 +2,7 @@
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Models.Common;
 using RevitMCPCommandSet.Services;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands
@@ -14,6 +15,8 @@ namespace RevitMCPCommandSet.Commands
         /// 命令名称
         /// </summary>
         public override string CommandName => "create_line_based_element";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
         /// <summary>
         /// 构造函数

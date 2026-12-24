@@ -5,7 +5,7 @@ import fs from "fs";
 import net from "net";
 import os from "os";
 import path from "path";
-import { toolRegistrations } from "../src/tools/register.js";
+import { rehearsableTools, toolRegistrations } from "../src/tools/register.js";
 
 // Runs the real server over stdio against a fake Revit plugin.
 // Set AZAMCP_SERVER to a compiled executable to test that instead of the source.
@@ -31,6 +31,12 @@ function writeConnection(token: string, toPort = port) {
 function reply(request: any) {
   if (request.auth !== TOKEN) {
     return { error: { code: -32001, message: "Unauthorized" } };
+  }
+  if (request.method === "dry_run:delete_element") {
+    return { result: { Success: true, modelChanges: { dryRun: true, deleted: { count: 2 } } } };
+  }
+  if (request.method === "dry_run:create_level") {
+    return { result: { success: true } };
   }
   if (request.method === "dimension_grids") {
     return { result: { Success: false, Message: "The active view is not a plan" } };
@@ -145,6 +151,31 @@ test("answers get_revit_status while another command is stuck", async () => {
   releaseStuckCommand();
   await stuck;
   expect(status?.isError).toBe(false);
+});
+
+test("rehearses a change without sending the real command", async () => {
+  const before = requests.length;
+  const rehearsal = await call("delete_element", { elementIds: [1], dryRun: true });
+  expect(rehearsal.isError).toBe(false);
+  expect(rehearsal.text).toStartWith("REHEARSAL");
+  expect(requests.slice(before).map((request) => request.method)).toEqual(["dry_run:delete_element"]);
+
+  await call("delete_element", { elementIds: [1] });
+  expect(requests.at(-1)?.method).toBe("delete_element");
+});
+
+test("warns when Revit does not confirm a rehearsal", async () => {
+  const result = await call("create_level", { data: [{ name: "Térreo", elevation: 0 }], dryRun: true });
+  expect(requests.at(-1)?.method).toBe("dry_run:create_level");
+  expect(result.isError).toBe(true);
+  expect(result.text).toContain("didn't confirm");
+});
+
+test("offers dryRun only on tools that change the model", async () => {
+  const { tools } = await client.listTools();
+  const withDryRun = tools.filter((tool) => "dryRun" in (tool.inputSchema.properties ?? {}));
+  expect(withDryRun).toHaveLength(rehearsableTools.size);
+  expect(withDryRun.map((tool) => tool.name)).not.toContain("get_current_view_info");
 });
 
 test("stores and updates projects and rooms in the user's app data", async () => {

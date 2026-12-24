@@ -23,6 +23,7 @@
 
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 using RevitMCPCommandSet.Models.Annotation;
 using RevitMCPCommandSet.Services.AnnotationComponents;
@@ -49,6 +50,8 @@ public class CreateDimensionCommand : RevitCommandBase
     ///     Command name
     /// </summary>
     public override string CommandName => "create_dimensions";
+
+    protected override ModelAccess GetModelAccess(JObject parameters) => ModelAccess.Changes;
 
     /// <summary>
     ///     Execute dimension creation command

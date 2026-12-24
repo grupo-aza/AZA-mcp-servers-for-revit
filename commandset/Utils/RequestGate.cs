@@ -25,6 +25,9 @@ namespace RevitMCPCommandSet.Utils
         {
             internal readonly ManualResetEventSlim Completed = new ManualResetEventSlim(false);
 
+            /// <summary>Whatever the caller attached to this request.</summary>
+            public object Context { get; internal set; }
+
             /// <summary>The exception the handler threw, if any.</summary>
             public Exception Error { get; internal set; }
         }
@@ -50,7 +53,7 @@ namespace RevitMCPCommandSet.Utils
         /// anyone is listening.
         /// </summary>
         /// <exception cref="InvalidOperationException">The previous request hasn't finished.</exception>
-        public Run Begin()
+        public Run Begin(object context = null)
         {
             lock (_sync)
             {
@@ -61,7 +64,7 @@ namespace RevitMCPCommandSet.Utils
                 }
 
                 _state = State.Pending;
-                _current = new Run();
+                _current = new Run { Context = context };
                 return _current;
             }
         }

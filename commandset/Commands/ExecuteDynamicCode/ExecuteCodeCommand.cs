@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
@@ -12,6 +13,11 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
         private ExecuteCodeEventHandler _handler => (ExecuteCodeEventHandler)Handler;
 
         public override string CommandName => "send_code_to_revit";
+
+        protected override ModelAccess GetModelAccess(JObject parameters) =>
+            parameters["transactionMode"]?.Value<string>() == ExecuteCodeEventHandler.TransactionModeNone
+                ? ModelAccess.ChangesOnItsOwn
+                : ModelAccess.Changes;
 
         public ExecuteCodeCommand(UIApplication uiApp)
             : base(new ExecuteCodeEventHandler(), uiApp)
