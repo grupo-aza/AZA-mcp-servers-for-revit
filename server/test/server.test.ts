@@ -1,0 +1,162 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import fs from "fs";
+import net from "net";
+import os from "os";
+import path from "path";
+import { toolRegistrations } from "../src/tools/register.js";
+
+// Runs the real server over stdio against a fake Revit plugin.
+// Set AZAMCP_SERVER to a compiled executable to test that instead of the source.
+const executable = process.env.AZAMCP_SERVER;
+const TOKEN = "session-token";
+const LARGE_TEXT = "ção-é-漢字-".repeat(60_000);
+
+const appData = fs.mkdtempSync(path.join(os.tmpdir(), "azamcp-test-"));
+const connectionFile = path.join(appData, "mcp-servers-for-revit", "connection.json");
+const requests: { method: string; auth?: string; length: number }[] = [];
+
+let plugin: net.Server;
+let port: number;
+let client: Client;
+let transport: StdioClientTransport;
+
+function writeConnection(token: string, toPort = port) {
+  fs.mkdirSync(path.dirname(connectionFile), { recursive: true });
+  fs.writeFileSync(connectionFile, JSON.stringify({ port: toPort, token }));
+}
+
+function reply(request: any) {
+  if (request.auth !== TOKEN) {
+    return { error: { code: -32001, message: "Unauthorized" } };
+  }
+  if (request.method === "dimension_grids") {
+    return { result: { Success: false, Message: "The active view is not a plan" } };
+  }
+  return { result: { text: LARGE_TEXT } };
+}
+
+async function call(name: string, args: Record<string, unknown> = {}) {
+  const result: any = await client.callTool({ name, arguments: args });
+  return { isError: result.isError === true, text: result.content[0].text as string };
+}
+
+beforeAll(async () => {
+  plugin = net.createServer((socket) => {
+    let buffer = "";
+    socket.setEncoding("utf8");
+    socket.on("error", () => {});
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      let end: number;
+      while ((end = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + 1);
+        const request = JSON.parse(line);
+        requests.push({ method: request.method, auth: request.auth, length: line.length });
+
+        const bytes = Buffer.from(
+          JSON.stringify({ jsonrpc: "2.0", id: request.id, ...reply(request) }) + "\n"
+        );
+        // An odd chunk size splits multi-byte characters across packets.
+        for (let i = 0; i < bytes.length; i += 8191) {
+          socket.write(bytes.subarray(i, i + 8191));
+        }
+      }
+    });
+  });
+  await new Promise<void>((resolve) => plugin.listen(0, "127.0.0.1", resolve));
+  port = (plugin.address() as net.AddressInfo).port;
+  writeConnection(TOKEN);
+
+  transport = new StdioClientTransport({
+    command: executable ?? process.execPath,
+    args: executable ? [] : [path.join(import.meta.dir, "..", "src", "index.ts")],
+    env: { ...(process.env as Record<string, string>), LOCALAPPDATA: appData },
+    stderr: "ignore",
+  });
+  client = new Client({ name: "test", version: "1.0.0" });
+  await client.connect(transport);
+});
+
+afterAll(async () => {
+  await client?.close();
+  plugin?.close();
+  fs.rmSync(appData, { recursive: true, force: true });
+});
+
+test("lists every tool", async () => {
+  const { tools } = await client.listTools();
+  expect(tools).toHaveLength(toolRegistrations.length);
+});
+
+test("sends the session token and keeps a large reply intact", async () => {
+  const result = await call("get_current_view_info");
+  expect(requests.at(-1)?.auth).toBe(TOKEN);
+  expect(result.isError).toBe(false);
+  expect(result.text).toContain(LARGE_TEXT);
+});
+
+test("sends a large request whole", async () => {
+  await call("send_code_to_revit", { code: "// " + "x".repeat(200_000) });
+  expect(requests.at(-1)?.length).toBeGreaterThan(200_000);
+});
+
+test("reports a failed command as an error", async () => {
+  const result = await call("dimension_grids", { verticalGridsAt: "top", horizontalGridsAt: "left" });
+  expect(result.isError).toBe(true);
+});
+
+test("reports a rejected token", async () => {
+  writeConnection("stale-token");
+  const result = await call("get_current_view_info");
+  writeConnection(TOKEN);
+  expect(result.isError).toBe(true);
+  expect(result.text).toContain("Unauthorized");
+});
+
+test("reports that Revit is not listening", async () => {
+  const closed = net.createServer();
+  await new Promise<void>((resolve) => closed.listen(0, "127.0.0.1", resolve));
+  const closedPort = (closed.address() as net.AddressInfo).port;
+  await new Promise((resolve) => closed.close(resolve));
+
+  writeConnection(TOKEN, closedPort);
+  const result = await call("get_current_view_info");
+  writeConnection(TOKEN);
+  expect(result.isError).toBe(true);
+  expect(result.text).toContain("Could not connect to Revit");
+});
+
+test("stores and updates projects and rooms in the user's app data", async () => {
+  await call("store_project_data", { project_name: "Edifício São João", author: "AZA" });
+  await call("store_project_data", { project_name: "Edifício São João", client_name: "Cliente" });
+  const rooms = await call("store_room_data", {
+    project_name: "Edifício São João",
+    rooms: [
+      { room_id: "1", room_name: "Sala", area: 12.5 },
+      { room_id: "2", room_name: "Cozinha" },
+    ],
+  });
+  expect(rooms.isError).toBe(false);
+
+  const stats = JSON.parse((await call("query_stored_data", { query_type: "stats" })).text);
+  expect(stats.data).toEqual({ total_projects: 1, total_rooms: 2 });
+
+  const stored = JSON.parse((await call("query_stored_data", { query_type: "all_rooms" })).text);
+  expect(stored.data[0]).toMatchObject({ project_name: "Edifício São João", room_name: "Sala", area: 12.5 });
+  expect(fs.existsSync(path.join(appData, "AZAMCP", "revit-data.db"))).toBe(true);
+});
+
+test("exits when the AI client goes away", async () => {
+  const child = Bun.spawn(
+    executable ? [executable] : [process.execPath, path.join(import.meta.dir, "..", "src", "index.ts")],
+    { stdin: "pipe", stdout: "ignore", stderr: "ignore", env: { ...process.env, LOCALAPPDATA: appData } }
+  );
+  await Bun.sleep(300);
+  child.stdin.end();
+  const outcome = await Promise.race([child.exited, Bun.sleep(3000).then(() => "still running")]);
+  child.kill();
+  expect(outcome).toBe(0);
+});

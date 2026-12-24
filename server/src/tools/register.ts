@@ -1,48 +1,66 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { registerAIElementFilterTool } from "./ai_element_filter.js";
+import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
+import { registerColorElementsTool } from "./color_elements.js";
+import { registerCreateDimensionsTool } from "./create_dimensions.js";
+import { registerCreateGridTool } from "./create_grid.js";
+import { registerCreateLevelTool } from "./create_level.js";
+import { registerCreateLineBasedElementTool } from "./create_line_based_element.js";
+import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
+import { registerCreateRoomTool } from "./create_room.js";
+import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
+import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_element.js";
+import { registerDeleteElementTool } from "./delete_element.js";
+import { registerDimensionGridsTool } from "./dimension_grids.js";
+import { registerExportRoomDataTool } from "./export_room_data.js";
+import { registerGetAvailableFamilyTypesTool } from "./get_available_family_types.js";
+import { registerGetCurrentViewElementsTool } from "./get_current_view_elements.js";
+import { registerGetCurrentViewInfoTool } from "./get_current_view_info.js";
+import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js";
+import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
+import { registerOperateElementTool } from "./operate_element.js";
+import { registerQueryStoredDataTool } from "./query_stored_data.js";
+import { registerSayHelloTool } from "./say_hello.js";
+import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
+import { registerStoreProjectDataTool } from "./store_project_data.js";
+import { registerStoreRoomDataTool } from "./store_room_data.js";
+import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
+import { registerTagAllWallsTool } from "./tag_all_walls.js";
 
-export async function registerTools(server: McpServer) {
-  // 获取当前文件的目录路径
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
+// Listed by hand because a standalone executable has no tools folder to scan at runtime.
+// test/register.test.ts fails if a tool file is missing here.
+export const toolRegistrations: ((server: McpServer) => void)[] = [
+  registerAIElementFilterTool,
+  registerAnalyzeModelStatisticsTool,
+  registerColorElementsTool,
+  registerCreateDimensionsTool,
+  registerCreateGridTool,
+  registerCreateLevelTool,
+  registerCreateLineBasedElementTool,
+  registerCreatePointBasedElementTool,
+  registerCreateRoomTool,
+  registerCreateStructuralFramingSystemTool,
+  registerCreateSurfaceBasedElementTool,
+  registerDeleteElementTool,
+  registerDimensionGridsTool,
+  registerExportRoomDataTool,
+  registerGetAvailableFamilyTypesTool,
+  registerGetCurrentViewElementsTool,
+  registerGetCurrentViewInfoTool,
+  registerGetMaterialQuantitiesTool,
+  registerGetSelectedElementsTool,
+  registerOperateElementTool,
+  registerQueryStoredDataTool,
+  registerSayHelloTool,
+  registerSendCodeToRevitTool,
+  registerStoreProjectDataTool,
+  registerStoreRoomDataTool,
+  registerTagAllRoomsTool,
+  registerTagAllWallsTool,
+];
 
-  // 读取tools目录下的所有文件
-  const files = fs.readdirSync(__dirname);
-
-  // 过滤出.ts或.js文件，但排除index文件和register文件
-  const toolFiles = files.filter(
-    (file) =>
-      (file.endsWith(".ts") || file.endsWith(".js")) &&
-      file !== "index.ts" &&
-      file !== "index.js" &&
-      file !== "register.ts" &&
-      file !== "register.js"
-  );
-
-  // 动态导入并注册每个工具
-  for (const file of toolFiles) {
-    try {
-      // 构建导入路径
-      const importPath = `./${file.replace(/\.(ts|js)$/, ".js")}`;
-
-      // 动态导入模块
-      const module = await import(importPath);
-
-      // 查找并执行注册函数
-      const registerFunctionName = Object.keys(module).find(
-        (key) => key.startsWith("register") && typeof module[key] === "function"
-      );
-
-      if (registerFunctionName) {
-        module[registerFunctionName](server);
-        console.error(`Registered tool: ${file}`);
-      } else {
-        console.warn(`Warning: no register function found in ${file}`);
-      }
-    } catch (error) {
-      console.error(`Error registering tool ${file}:`, error);
-    }
+export function registerTools(server: McpServer) {
+  for (const register of toolRegistrations) {
+    register(server);
   }
 }

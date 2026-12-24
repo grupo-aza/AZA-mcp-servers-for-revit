@@ -1,32 +1,30 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { createRequire } from "module";
 import { registerTools } from "./tools/register.js";
+import packageJson from "../package.json" with { type: "json" };
 
-// Read from package.json so the version clients see always matches the installed package.
-const { version } = createRequire(import.meta.url)("../package.json") as {
-  version: string;
-};
+// Bundled at build time, so the version clients see always matches this build.
+const { version } = packageJson;
 
 // 创建服务器实例
 const server = new McpServer({
-  name: "mcp-server-for-revit",
+  name: "azamcp",
   version,
 });
 
 // 启动服务器
 async function main() {
   // 注册工具
-  await registerTools(server);
+  registerTools(server);
 
   // 连接到传输层
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error(`Revit MCP Server ${version} start success`);
+  console.error(`AZAMCP server ${version} ready`);
 }
 
 main().catch((error) => {
-  console.error("Error starting Revit MCP Server:", error);
+  console.error("Error starting the AZAMCP server:", error);
   process.exit(1);
 });

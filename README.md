@@ -29,7 +29,7 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
 
 ## Requirements
 
-- **Node.js 20+** (for the MCP server)
+- **Bun 1.4.5+**, only to build the MCP server
 - **Autodesk Revit 2020 - 2026** (any supported version)
 
 ## Quick Start (Using a Release)
@@ -66,23 +66,25 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
 
 ## MCP Server Setup
 
-Build the server from this repository (Node.js 20+). The `mcp-server-for-revit` package on npm comes from the upstream project, and its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
+The server is a single executable, `azamcp-server.exe`. The PC that runs Revit needs neither Node.js nor Bun.
+
+To build it, install [Bun](https://bun.com) 1.4.5 or later on any computer (Windows, macOS or Linux) and run:
 
 ```bash
 git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
 cd AZA-mcp-servers-for-revit/server
-npm ci
-npm run build
+bun install
+bun run build
 ```
 
-In the examples below, replace `C:\path\to` with the folder where you cloned the repository.
+Copy `server/dist/azamcp-server.exe` to the PC that runs Revit, for example to `C:\AZAMCP\`. The upstream `mcp-server-for-revit` package on npm can't be used instead: its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
 
 **Claude Code**
 
 Run this in a **terminal** (not inside Claude Code):
 
 ```bash
-claude mcp add mcp-server-for-revit -- node "C:\path\to\AZA-mcp-servers-for-revit\server\build\index.js"
+claude mcp add azamcp -- "C:\AZAMCP\azamcp-server.exe"
 ```
 
 **Claude Desktop**
@@ -92,15 +94,18 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 ```json
 {
     "mcpServers": {
-        "mcp-server-for-revit": {
-            "command": "node",
-            "args": ["C:\\path\\to\\AZA-mcp-servers-for-revit\\server\\build\\index.js"]
+        "azamcp": {
+            "command": "C:\\AZAMCP\\azamcp-server.exe"
         }
     }
 }
 ```
 
+If the old `mcp-server-for-revit` entry is there, remove it, or the tools will show up twice.
+
 Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
+
+Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDATA%\AZAMCP\revit-data.db`.
 
 ![Claude Desktop connection](./assets/claude.png)
 
@@ -249,11 +254,15 @@ public class MyTests : RevitApiTest
 
 ```bash
 cd server
-npm install
-npm run build
+bun install
+bun run typecheck
+bun test
+bun run build
 ```
 
-The server compiles TypeScript to `server/build/`. During development you can run it directly with `npx tsx server/src/index.ts`.
+`bun run build` writes `server/dist/azamcp-server.exe`. During development, `bun run start` runs the server straight from the source.
+
+The tests run the server against a fake Revit plugin. To test a compiled server instead, set `AZAMCP_SERVER` to its path. When you add a tool, also list it in `server/src/tools/register.ts`.
 
 ### Revit Plugin + Command Set
 
@@ -286,11 +295,11 @@ A single `v*` tag drives the entire release. The [release workflow](.github/work
 
 - Builds the Revit plugin + command set for Revit 2020-2026
 - Creates a GitHub release with `mcp-servers-for-revit-vX.Y.Z-Revit<year>.zip` assets
-- Publishes the MCP server to npm as [`mcp-server-for-revit`](https://www.npmjs.com/package/mcp-server-for-revit)
+- Attaches `azamcp-server.exe` to the release
 
 To create a release:
 
-1. Run the bump script (updates `server/package.json`, `server/package-lock.json`, and `plugin/Properties/AssemblyInfo.cs`, then commits and tags):
+1. Run the bump script (updates `server/package.json` and `plugin/Properties/AssemblyInfo.cs`, then commits and tags):
    ```powershell
    ./scripts/release.ps1 -Version X.Y.Z
    ```
@@ -299,9 +308,6 @@ To create a release:
    ```bash
    git push origin main --tags
    ```
-
-> [!NOTE]
-> npm publish uses [trusted publishing](https://docs.npmjs.com/trusted-publishers/) via OIDC — no npm token is required. Provenance attestation is generated automatically.
 
 ## Acknowledgements
 

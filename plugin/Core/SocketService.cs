@@ -280,7 +280,7 @@ namespace revit_mcp_plugin.Core
                         (requestObject["id"] as JValue)?.Value?.ToString(),
                         UnauthorizedErrorCode,
                         "Unauthorized: the request did not include this Revit session's token. " +
-                        "Rebuild the MCP server from the same version as this plugin (npm ci && npm run build in server/); it reads the token from " +
+                        "Rebuild the MCP server from the same version as this plugin (see the README); it reads the token from " +
                         ConnectionInfoFile.FilePath + "."
                     );
                 }
