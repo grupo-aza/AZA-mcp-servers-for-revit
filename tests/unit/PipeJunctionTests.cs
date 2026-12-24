@@ -59,6 +59,22 @@ namespace AZAMCP.UnitTests
         }
 
         [Fact]
+        public void AFixtureTakesAStraightPipe()
+        {
+            Assert.False(PipeJunction.NeedsTransition(End(180), End(0)));
+            PipeJunction.End thin = End(180);
+            thin.Diameter /= 2;
+            Assert.True(PipeJunction.NeedsTransition(thin, End(0)));
+        }
+
+        [Fact]
+        public void AFixtureSaysWhichWayToLeaveIt()
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => PipeJunction.NeedsTransition(End(90), End(0)));
+            Assert.Contains("(1, 0, 0)", error.Message);
+        }
+
+        [Fact]
         public void RejectsWhatNoFittingJoins()
         {
             Assert.Throws<InvalidOperationException>(() => Choose(End(0), End(0)));

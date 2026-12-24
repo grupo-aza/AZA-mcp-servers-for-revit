@@ -73,6 +73,19 @@ namespace RevitMCPCommandSet.Utils
             }
         }
 
+        /// <summary>Whether a pipe end needs a transition to join the connector of a fixture or equipment at the same point.</summary>
+        /// <exception cref="InvalidOperationException">The pipe doesn't arrive in line with the connector.</exception>
+        public static bool NeedsTransition(End pipe, End device)
+        {
+            if (BendDegrees(pipe, device) >= StraightDegrees)
+            {
+                throw new InvalidOperationException(FormattableString.Invariant(
+                    $"The segment must leave this connector straight, in the direction ({device.X:0.###}, {device.Y:0.###}, {device.Z:0.###}). Draw a short segment that way first and turn after it."));
+            }
+
+            return Math.Abs(pipe.Diameter - device.Diameter) > SameDiameterFeet;
+        }
+
         /// <summary>The two ends that are in line with each other, or null.</summary>
         private static int[] StraightRun(IList<End> ends, int[] candidates)
         {

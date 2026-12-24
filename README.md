@@ -118,6 +118,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | Tool | Description |
 | ---- | ----------- |
 | `get_current_view_info` | Get current active view info |
+| `get_connectors` | Connection points of fixtures, equipment, pipes and conduits: position, direction, size, system |
 | `get_view_image` | Picture of a view, a sheet, or a temporary 3D cut around elements |
 | `get_current_view_elements` | Get elements from the current active view |
 | `get_available_family_types` | Get available family types in current project |
@@ -129,7 +130,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `create_line_based_element` | Create line-based elements (wall, beam) |
 | `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
 | `create_pipes_and_conduits` | Create pipes or conduits and the fittings where they meet |
-| `connect_pipes_and_conduits` | Add fittings between existing pipes or conduits |
+| `connect_pipes_and_conduits` | Join existing pipes or conduits to each other and to fixtures or equipment |
 | `create_grid` | Create a grid system with smart spacing generation |
 | `create_level` | Create levels at specified elevations |
 | `create_room` | Create and place rooms at specified locations |

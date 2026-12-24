@@ -11,7 +11,7 @@ const point = z.object({
 export function registerCreatePipesAndConduitsTool(server: McpServer) {
   server.tool(
     "create_pipes_and_conduits",
-    "Create straight pipes (tubos) or conduits (eletrodutos) in Revit and join them. Where segments meet at the same point, or a pipe ends on the middle of another, the matching fitting is added: elbow, tee, cross, transition when the diameter changes on a straight run, or union. Either all segments are created or none; fittings that fail are listed in junctions with the reason, and the segments stay. Slope comes from the z of start and end. If the type or system isn't known, leave it out: the error lists the ones in the model with their ids.",
+    "Create straight pipes (tubos) or conduits (eletrodutos) in Revit and join them. Where segments meet at the same point, or a pipe ends on the middle of another, the matching fitting is added: elbow, tee, cross, transition when the diameter changes on a straight run, or union. To reach a fixture or equipment, call get_connectors, start or end a segment exactly at the connector and leave it in its direction, and give the element in connectToIds. Either all segments are created or none; fittings that fail are listed in junctions with the reason, and the segments stay. Slope comes from the z of start and end. If the type or system isn't known, leave it out: the error lists the ones in the model with their ids.",
     {
       kind: z.enum(["pipe", "conduit"]).describe("What to create; use one call for each"),
       typeId: z.number().int().optional().describe("Id of the pipe type or conduit type"),
@@ -43,7 +43,7 @@ export function registerCreatePipesAndConduitsTool(server: McpServer) {
       connectToIds: z
         .array(z.number().int())
         .optional()
-        .describe("Existing pipes or conduits the new segments should also be joined to where they touch. A pipe touched in the middle is split in two"),
+        .describe("Existing pipes, conduits, fixtures or equipment the new segments should also be joined to where they touch. A pipe touched in the middle is split in two"),
     },
     async (args) => runRevitCommand("create_pipes_and_conduits", args)
   );

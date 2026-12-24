@@ -73,7 +73,7 @@ namespace RevitMCPCommandSet.Services.Mep
             bool isPipe = Request.Kind == "pipe";
 
             CheckGeometry();
-            List<ElementId> connectTo = MepElements.Require(doc, Request.ConnectToIds);
+            (List<ElementId> existing, List<ElementId> devices) = MepElements.Require(doc, Request.ConnectToIds);
             Level level = MepCatalog.FindLevel(
                 doc, Request.LevelId, Request.Segments.Min(s => Math.Min(s.Start.Z, s.End.Z)) / 304.8);
 
@@ -125,7 +125,7 @@ namespace RevitMCPCommandSet.Services.Mep
 
             CheckCreated(doc, created, diameters);
 
-            var joiner = new MepJoiner(doc, created.Concat(connectTo));
+            var joiner = new MepJoiner(doc, created.Concat(existing), devices);
             if (Request.AddFittings)
             {
                 joiner.Join();
@@ -135,8 +135,8 @@ namespace RevitMCPCommandSet.Services.Mep
             Result = new
             {
                 success = failed == 0,
-                message = $"Created {created.Count} {Request.Kind} segment(s) and {joiner.Junctions.Count - failed} fitting(s)." +
-                    (failed > 0 ? $" {failed} fitting(s) failed; the segments there are in the model but not connected. See 'error' in junctions." : ""),
+                message = $"Created {created.Count} {Request.Kind} segment(s) and joined {joiner.Junctions.Count - failed} point(s)." +
+                    (failed > 0 ? $" {failed} point(s) failed; the segments there are in the model but not connected. See 'error' in junctions." : ""),
                 type = new { id = type.Id.GetValue(), name = type.Name },
                 systemType = system == null ? null : new { id = system.Id.GetValue(), name = system.Name },
                 level = new { id = level.Id.GetValue(), name = level.Name },
@@ -192,19 +192,43 @@ namespace RevitMCPCommandSet.Services.Mep
 
     internal static class MepElements
     {
-        /// <summary>Checks that every id is a pipe or a conduit.</summary>
-        public static List<ElementId> Require(Document doc, IEnumerable<long> ids)
+        /// <summary>Separates pipes and conduits from fixtures and equipment, and refuses anything else.</summary>
+        public static (List<ElementId> Curves, List<ElementId> Devices) Require(Document doc, IEnumerable<long> ids)
         {
-            List<long> requested = (ids ?? Enumerable.Empty<long>()).Distinct().ToList();
-            List<long> wrong = requested
-                .Where(id => !(doc.GetElement(id.ToRevitElementId()) is Element e && (e is Pipe || e is Conduit)))
-                .ToList();
-            if (wrong.Count > 0)
+            var curves = new List<ElementId>();
+            var devices = new List<ElementId>();
+            var wrong = new List<long>();
+            foreach (long id in (ids ?? Enumerable.Empty<long>()).Distinct())
             {
-                throw new ArgumentException($"These ids are not pipes or conduits in this model: {string.Join(", ", wrong)}");
+                Element element = doc.GetElement(id.ToRevitElementId());
+                if (element is Pipe || element is Conduit)
+                {
+                    curves.Add(element.Id);
+                }
+                else if (element is FamilyInstance && ConnectorsOf(element).Any())
+                {
+                    devices.Add(element.Id);
+                }
+                else
+                {
+                    wrong.Add(id);
+                }
             }
 
-            return requested.Select(id => id.ToRevitElementId()).ToList();
+            if (wrong.Count > 0)
+            {
+                throw new ArgumentException(
+                    $"These ids are not pipes, conduits, or families with connectors in this model: {string.Join(", ", wrong)}");
+            }
+
+            return (curves, devices);
+        }
+
+        public static IEnumerable<Connector> ConnectorsOf(Element element)
+        {
+            ConnectorManager manager = element is MEPCurve curve ? curve.ConnectorManager
+                : (element as FamilyInstance)?.MEPModel?.ConnectorManager;
+            return manager?.Connectors.Cast<Connector>() ?? Enumerable.Empty<Connector>();
         }
 
         /// <summary>The segment as it is in the model now; fittings shorten the segments they join.</summary>
