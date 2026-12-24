@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace RevitMCPCommandSet.Utils
 {
-    /// <summary>Groups vertical pipes into stacks and names them, such as TQ-1 and TQ-2. Lengths in mm.</summary>
+    /// <summary>Groups vertical pipes into stacks and names them, such as TQ-01 and TQ-02. Lengths in mm.</summary>
     /// <remarks>Has no Revit dependencies so it can be tested outside Revit.</remarks>
     public static class StackNumbering
     {
@@ -54,7 +54,8 @@ namespace RevitMCPCommandSet.Utils
                 })
                 .Where(s => s.Top - s.Bottom >= minHeight)
                 .OrderByDescending(s => Math.Round(s.Pieces[0].Y / Row))
-                .ThenBy(s => s.Pieces[0].X)
+                .ThenBy(s => Math.Round(s.Pieces[0].X))
+                .ThenByDescending(s => s.Pieces[0].Y)
                 .ToList();
         }
 
@@ -62,8 +63,9 @@ namespace RevitMCPCommandSet.Utils
         /// Keeps the names stacks already have, unless told to start over, and gives the others the free numbers.
         /// Stacks whose pieces have different names are left without one.
         /// </summary>
-        /// <param name="taken">Names used elsewhere in the model.</param>
-        public static void Name(List<Stack> stacks, string prefix, bool startOver, IEnumerable<string> taken)
+        /// <param name="digits">Smallest number of digits: 2 gives TQ-01.</param>
+        /// <param name="taken">Names that can't be used again.</param>
+        public static void Name(List<Stack> stacks, string prefix, int digits, bool startOver, IEnumerable<string> taken)
         {
             var used = new HashSet<string>(taken, StringComparer.OrdinalIgnoreCase);
             if (!startOver)
@@ -81,7 +83,7 @@ namespace RevitMCPCommandSet.Utils
                 string name;
                 do
                 {
-                    name = prefix + (number++).ToString(CultureInfo.InvariantCulture);
+                    name = prefix + (number++).ToString("D" + digits, CultureInfo.InvariantCulture);
                 }
                 while (!used.Add(name));
 
