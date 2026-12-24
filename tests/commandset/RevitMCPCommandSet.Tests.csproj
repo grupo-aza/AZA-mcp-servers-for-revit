@@ -1,6 +1,8 @@
 <Project Sdk="Nice3point.Revit.Sdk/6.1.0">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- The tests load the installed Revit, and an update can move it to a newer .NET: Revit 2025.5 runs on .NET 10. -->
+    <RollForward>LatestMajor</RollForward>
     <Configurations>Debug.R25;Debug.R26</Configurations>
     <Configurations>$(Configurations);Release.R25;Release.R26</Configurations>
   </PropertyGroup>
