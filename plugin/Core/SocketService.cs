@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -32,7 +33,7 @@ namespace revit_mcp_plugin.Core
         private bool _isRunning;
         private int _port = 8080;
         private UIApplication _uiApp;
-        private ICommandRegistry _commandRegistry;
+        private RevitCommandRegistry _commandRegistry;
         private ILogger _logger;
         private CommandExecutor _commandExecutor;
 
@@ -52,6 +53,9 @@ namespace revit_mcp_plugin.Core
         }
 
         public bool IsRunning => _isRunning;
+
+        /// <summary>Commands the AI can call, loaded by Initialize.</summary>
+        public int CommandCount => _commandRegistry?.GetRegisteredCommands().Count() ?? 0;
 
         public int Port
         {

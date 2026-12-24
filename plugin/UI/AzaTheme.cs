@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -53,11 +54,6 @@ namespace revit_mcp_plugin.UI
             }
         }
 
-        public static ImageSource RibbonIcon(string name, int size)
-        {
-            return LoadImage($"{name}-{(IsDark ? "dark" : "light")}-{size}.png");
-        }
-
         private static ResourceDictionary CreatePalette(bool dark)
         {
             var palette = new ResourceDictionary();
@@ -96,9 +92,18 @@ namespace revit_mcp_plugin.UI
 
         private static ImageSource LoadImage(string file)
         {
-            var image = new BitmapImage(new Uri(Component + "Assets/" + file, UriKind.Relative));
-            image.Freeze();
-            return image;
+            // A BitmapImage made straight from a relative address stays empty, so the file is read here.
+            var address = new Uri(Component + "Assets/" + file, UriKind.Relative);
+            using (Stream stream = Application.GetResourceStream(address).Stream)
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
         }
 
         private static void UseDarkTitleBar(Window window)

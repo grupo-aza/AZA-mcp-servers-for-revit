@@ -58,7 +58,7 @@ Rode no PC Windows onde está o Revit, com o usuário que usa o Revit. Não prec
 
 4. Peça à pessoa, porque só ela pode fazer:
    - abrir o Revit e um projeto. Se o Revit perguntar sobre o suplemento AZAMCP, escolher **Sempre carregar**;
-   - na aba **Complementos**, painel **AZAMCP**, clicar em **Conectar**. Isso se repete toda vez que o Revit abre.
+   - na aba **Complementos**, painel **AZAMCP**, clicar em **Conectar** e depois em **OK** no aviso de servidor iniciado. Até o OK, o Revit não atende a IA. Isso se repete toda vez que o Revit abre.
 
 5. Confira a ligação, mesmo antes de reiniciar o programa de IA:
 

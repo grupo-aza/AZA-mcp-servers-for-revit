@@ -54,17 +54,18 @@ namespace revit_mcp_plugin.Core
             if (_connectionButton == null || _settingsButton == null) return;
 
             bool connected = SocketService.Instance.IsRunning;
-            string icon = connected ? "connected" : "connect";
+            bool dark = AzaTheme.IsDark;
+            string icon = connected ? RibbonIcons.Connected : RibbonIcons.Disconnected;
 
             _connectionButton.ItemText = connected ? "Desconectar" : "Conectar";
             _connectionButton.ToolTip = connected
                 ? "A IA está conectada a este Revit. Clique para desconectar."
                 : "Permite que a IA deste computador leia e altere o modelo aberto.";
-            _connectionButton.LargeImage = AzaTheme.RibbonIcon(icon, 32);
-            _connectionButton.Image = AzaTheme.RibbonIcon(icon, 16);
+            _connectionButton.LargeImage = RibbonIcons.Draw(icon, 32, dark);
+            _connectionButton.Image = RibbonIcons.Draw(icon, 16, dark);
 
-            _settingsButton.LargeImage = AzaTheme.RibbonIcon("settings", 32);
-            _settingsButton.Image = AzaTheme.RibbonIcon("settings", 16);
+            _settingsButton.LargeImage = RibbonIcons.Draw(RibbonIcons.Settings, 32, dark);
+            _settingsButton.Image = RibbonIcons.Draw(RibbonIcons.Settings, 16, dark);
         }
     }
 }

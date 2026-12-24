@@ -50,7 +50,7 @@ It closes with two things only you can do: choose **Always Load** (Sempre carreg
 
 2. Register `%LOCALAPPDATA%\Programs\AZAMCP\azamcp-server.exe` in your AI client. [AGENTS.md](AGENTS.md#instalar-ou-atualizar) has the command or setting for each one (in Portuguese).
 
-3. Open Revit and choose **Always Load** if it asks about AZAMCP. In the **Add-Ins** (Complementos) tab, **AZAMCP** panel, click **Conectar**, and do so each time you open Revit.
+3. Open Revit and choose **Always Load** if it asks about AZAMCP. In the **Add-Ins** (Complementos) tab, **AZAMCP** panel, click **Conectar**, then **OK** in the message that the server started. Do so each time you open Revit.
 
 4. Check the connection:
 
