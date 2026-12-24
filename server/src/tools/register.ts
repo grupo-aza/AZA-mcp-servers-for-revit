@@ -28,6 +28,7 @@ import { registerCreateTextNotesTool } from "./create_text_notes.js";
 import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
+import { registerDimensionRoomsTool } from "./dimension_rooms.js";
 import { registerEditFamilyTool } from "./edit_family.js";
 import { registerEditScheduleTool } from "./edit_schedule.js";
 import { registerExportDwgTool } from "./export_dwg.js";
@@ -35,6 +36,7 @@ import { registerExportIfcTool } from "./export_ifc.js";
 import { registerExportPdfTool } from "./export_pdf.js";
 import { registerExportRoomDataTool } from "./export_room_data.js";
 import { registerExportSchedulesTool } from "./export_schedules.js";
+import { registerFindOverlappingAnnotationsTool } from "./find_overlapping_annotations.js";
 import { registerGetApiHelpTool } from "./get_api_help.js";
 import { registerGetAvailableFamilyTypesTool } from "./get_available_family_types.js";
 import { registerGetConnectorsTool } from "./get_connectors.js";
@@ -107,6 +109,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerDimensionRoomsTool,
   registerEditFamilyTool,
   registerEditScheduleTool,
   registerExportDwgTool,
@@ -114,6 +117,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerExportPdfTool,
   registerExportRoomDataTool,
   registerExportSchedulesTool,
+  registerFindOverlappingAnnotationsTool,
   registerGetApiHelpTool,
   registerGetAvailableFamilyTypesTool,
   registerGetConnectorsTool,
@@ -180,6 +184,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerDimensionRoomsTool,
   registerEditScheduleTool,
   registerInsertOnPipesTool,
   registerJoinElementsTool,

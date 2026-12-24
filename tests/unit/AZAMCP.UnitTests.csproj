@@ -18,12 +18,14 @@
         <Compile Include="..\..\commandset\Utils\Csv.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\DialogAnswers.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\ExportFolder.cs" LinkBase="CommandSet" />
+        <Compile Include="..\..\commandset\Utils\Overlaps.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\Page.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PipeJunction.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PipeSlope.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\StackNumbering.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\PngInfo.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\commandset\Utils\RequestGate.cs" LinkBase="CommandSet" />
+        <Compile Include="..\..\commandset\Utils\RoomChords.cs" LinkBase="CommandSet" />
         <Compile Include="..\..\plugin\Core\PipeListener.cs" LinkBase="Plugin" />
     </ItemGroup>
 
