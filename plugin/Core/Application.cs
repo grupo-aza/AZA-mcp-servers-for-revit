@@ -1,31 +1,33 @@
-﻿using System;
 using Autodesk.Revit.UI;
+using revit_mcp_plugin.UI;
 using System.Reflection;
-using System.Windows.Media.Imaging;
-
-
 
 namespace revit_mcp_plugin.Core
 {
     public class Application : IExternalApplication
     {
+        private static PushButton _connectionButton;
+        private static PushButton _settingsButton;
+
         public Result OnStartup(UIControlledApplication application)
         {
-            RibbonPanel mcpPanel = application.CreateRibbonPanel("Revit MCP Plugin");
+            string assemblyPath = Assembly.GetExecutingAssembly().Location;
 
-            PushButtonData pushButtonData = new PushButtonData("ID_EXCMD_TOGGLE_REVIT_MCP", "Revit MCP\r\n Switch",
-                Assembly.GetExecutingAssembly().Location, "revit_mcp_plugin.Core.MCPServiceConnection");
-            pushButtonData.ToolTip = "Open / Close mcp server";
-            pushButtonData.Image = new BitmapImage(new Uri("/RevitMCPPlugin;component/Core/Ressources/icon-16.png", UriKind.RelativeOrAbsolute));
-            pushButtonData.LargeImage = new BitmapImage(new Uri("/RevitMCPPlugin;component/Core/Ressources/icon-32.png", UriKind.RelativeOrAbsolute));
-            mcpPanel.AddItem(pushButtonData);
+            // Without a tab name, Revit puts the panel in its own Add-Ins (Complementos) tab.
+            RibbonPanel panel = application.CreateRibbonPanel("AZAMCP");
 
-            PushButtonData mcp_settings_pushButtonData = new PushButtonData("ID_EXCMD_MCP_SETTINGS", "Settings",
-                Assembly.GetExecutingAssembly().Location, "revit_mcp_plugin.Core.Settings");
-            mcp_settings_pushButtonData.ToolTip = "MCP Settings";
-            mcp_settings_pushButtonData.Image = new BitmapImage(new Uri("/RevitMCPPlugin;component/Core/Ressources/settings-16.png", UriKind.RelativeOrAbsolute));
-            mcp_settings_pushButtonData.LargeImage = new BitmapImage(new Uri("/RevitMCPPlugin;component/Core/Ressources/settings-32.png", UriKind.RelativeOrAbsolute));
-            mcpPanel.AddItem(mcp_settings_pushButtonData);
+            _connectionButton = (PushButton)panel.AddItem(new PushButtonData(
+                "ID_EXCMD_TOGGLE_REVIT_MCP", "Conectar", assemblyPath, typeof(MCPServiceConnection).FullName));
+
+            _settingsButton = (PushButton)panel.AddItem(new PushButtonData(
+                "ID_EXCMD_MCP_SETTINGS", "Configurações", assemblyPath, typeof(Settings).FullName));
+            _settingsButton.ToolTip = "Escolhe os comandos que a IA pode usar neste Revit.";
+
+            RefreshRibbon();
+
+#if REVIT2024_OR_GREATER
+            application.ThemeChanged += (sender, args) => RefreshRibbon();
+#endif
 
             return Result.Succeeded;
         }
@@ -42,6 +44,27 @@ namespace revit_mcp_plugin.Core
             catch { }
 
             return Result.Succeeded;
+        }
+
+        /// <summary>
+        /// Shows the connection state and the current Revit theme on the ribbon buttons.
+        /// </summary>
+        public static void RefreshRibbon()
+        {
+            if (_connectionButton == null || _settingsButton == null) return;
+
+            bool connected = SocketService.Instance.IsRunning;
+            string icon = connected ? "connected" : "connect";
+
+            _connectionButton.ItemText = connected ? "Desconectar" : "Conectar";
+            _connectionButton.ToolTip = connected
+                ? "A IA está conectada a este Revit. Clique para desconectar."
+                : "Permite que a IA deste computador leia e altere o modelo aberto.";
+            _connectionButton.LargeImage = AzaTheme.RibbonIcon(icon, 32);
+            _connectionButton.Image = AzaTheme.RibbonIcon(icon, 16);
+
+            _settingsButton.LargeImage = AzaTheme.RibbonIcon("settings", 32);
+            _settingsButton.Image = AzaTheme.RibbonIcon("settings", 16);
         }
     }
 }

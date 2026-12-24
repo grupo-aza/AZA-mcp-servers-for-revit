@@ -19,7 +19,7 @@ namespace RevitMCPCommandSet.Services
         {
             try
             {
-                TaskDialog.Show("Revit MCP", Message);
+                TaskDialog.Show("AZAMCP", Message);
             }
             finally
             {
