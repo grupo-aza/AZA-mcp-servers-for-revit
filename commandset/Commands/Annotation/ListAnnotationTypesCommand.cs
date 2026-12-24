@@ -9,6 +9,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
         public List<string> Include { get; set; }
         public string Search { get; set; }
         public int Limit { get; set; } = 100;
+        public int StartIndex { get; set; }
     }
 
     /// <summary>Lists the styles and types the annotation tools take.</summary>
@@ -31,7 +32,8 @@ namespace RevitMCPCommandSet.Commands.Annotation
                     .Where(i => string.IsNullOrWhiteSpace(request.Search) || Contains(i.Name, request.Search) || Contains(i.For, request.Search))
                     .OrderBy(i => i.For).ThenBy(i => i.Name)
                     .ToList();
-                result[part] = new { total = items.Count, items = items.Take(request.Limit) };
+                var page = new Page<Item>(items, request.StartIndex, request.Limit);
+                result[part] = new { total = page.Total, nextStart = page.NextStart, items = page.Items };
             }
 
             return result;

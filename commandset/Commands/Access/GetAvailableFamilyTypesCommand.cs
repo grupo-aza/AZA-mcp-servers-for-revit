@@ -32,20 +32,21 @@ namespace RevitMCPCommandSet.Commands.Access
                     _handler.CategoryList = categoryList;
                     _handler.FamilyNameFilter = familyNameFilter;
                     _handler.Limit = limit;
+                    _handler.StartIndex = parameters?["startIndex"]?.Value<int>() ?? 0;
 
                     // 触发外部事件并等待完成，最多等待15秒
                     if (RaiseAndWaitForCompletion(15000))
                     {
-                        return _handler.ResultFamilyTypes;
+                        return new { total = _handler.Total, nextStart = _handler.NextStart, familyTypes = _handler.ResultFamilyTypes };
                     }
                     else
                     {
-                        throw new TimeoutException("获取可用族类型超时");
+                        throw new TimeoutException("O Revit demorou demais para listar os tipos de família");
                     }
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"获取可用族类型失败: {ex.Message}");
+                    throw new Exception($"Não foi possível listar os tipos de família: {ex.Message}");
                 }
             }
         }

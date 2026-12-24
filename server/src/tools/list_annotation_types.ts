@@ -13,6 +13,7 @@ export function registerListAnnotationTypesTool(server: McpServer) {
         .describe("What to list. Default: all"),
       search: z.string().optional().describe("Only items whose name, or category for tags, contains this text"),
       limit: z.number().int().min(1).max(1000).optional().describe("Most items per list (default 100). 'total' says how many there are"),
+      startIndex: z.number().int().min(0).optional().describe("Where to start, to continue a long list: the 'nextStart' of the previous reply"),
     },
     async (args) => runRevitCommand("list_annotation_types", args)
   );

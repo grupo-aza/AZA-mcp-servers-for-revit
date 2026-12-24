@@ -1,5 +1,6 @@
 using Autodesk.Revit.UI;
 using RevitMCPCommandSet.Models.Common;
+using RevitMCPCommandSet.Utils;
 using RevitMCPSDK.API.Interfaces;
 
 namespace RevitMCPCommandSet.Services
@@ -17,6 +18,11 @@ namespace RevitMCPCommandSet.Services
         public List<string> CategoryList { get; set; }
         public string FamilyNameFilter { get; set; }
         public int? Limit { get; set; }
+        public int StartIndex { get; set; }
+
+        /// <summary>How many types match, and where to continue when not all of them fit.</summary>
+        public int Total { get; private set; }
+        public int? NextStart { get; private set; }
 
         // 执行时间，略微比调用超时更短一些
         public bool WaitForCompletion(int timeoutMilliseconds = 12500)
@@ -90,13 +96,12 @@ namespace RevitMCPCommandSet.Services
                 }
 
                 // 限制返回数量
-                if (Limit.HasValue && Limit.Value > 0)
-                {
-                    filteredElements = filteredElements.Take(Limit.Value);
-                }
+                var page = new Page<ElementType>(filteredElements.ToList(), StartIndex, Limit ?? 0);
+                Total = page.Total;
+                NextStart = page.NextStart;
 
                 // 转换为FamilyTypeInfo列表
-                ResultFamilyTypes = filteredElements.Select(et =>
+                ResultFamilyTypes = page.Items.Select(et =>
                 {
                     string familyName;
                     if (et is FamilySymbol fs)

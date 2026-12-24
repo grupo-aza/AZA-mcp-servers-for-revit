@@ -67,6 +67,18 @@ public class SheetsAndViewsTests : RevitApiTest
     }
 
     [Test]
+    public async Task ListViews_ContinuesWhereThePreviousPartEnded()
+    {
+        object include = new[] { "viewTypes" };
+        JToken all = CommandRunner.Run<ListViewsCommand>(_doc, new { include })["viewTypes"]!;
+        JToken first = CommandRunner.Run<ListViewsCommand>(_doc, new { include, limit = 5 })["viewTypes"]!;
+        JToken rest = CommandRunner.Run<ListViewsCommand>(_doc, new { include, startIndex = first["nextStart"] })["viewTypes"]!;
+
+        IEnumerable<long> Ids(JToken list) => list["items"]!.Select(i => i["id"]!.Value<long>());
+        await Assert.That(string.Join(",", Ids(first).Concat(Ids(rest)))).IsEqualTo(string.Join(",", Ids(all)));
+    }
+
+    [Test]
     public async Task CreateSheets_RepeatedNumber_CreatesNone()
     {
         int before = TestModels.All<ViewSheet>(_doc).Count;
