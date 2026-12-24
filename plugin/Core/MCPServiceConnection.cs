@@ -18,6 +18,7 @@ namespace revit_mcp_plugin.Core
             {
                 service.Stop();
                 Application.RefreshRibbon();
+                ShowMessage("Servidor parado", "A IA não tem mais acesso a este Revit.");
                 return Result.Succeeded;
             }
 
@@ -27,7 +28,26 @@ namespace revit_mcp_plugin.Core
                 return Result.Cancelled;
             }
 
-            return Connect(commandData.Application) ? Result.Succeeded : Result.Cancelled;
+            if (!Connect(commandData.Application))
+            {
+                return Result.Cancelled;
+            }
+
+            // Revit only answers the AI after this dialog closes.
+            ShowMessage(
+                "Servidor iniciado",
+                $"Comandos ativos: {service.CommandCount}. Clique em OK para a IA poder usar este Revit.");
+            return Result.Succeeded;
+        }
+
+        private static void ShowMessage(string instruction, string content)
+        {
+            new TaskDialog("AZAMCP")
+            {
+                MainInstruction = instruction,
+                MainContent = content,
+                CommonButtons = TaskDialogCommonButtons.Ok
+            }.Show();
         }
 
         /// <summary>
