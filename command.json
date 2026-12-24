@@ -127,6 +127,11 @@
       "commandName": "dimension_grids",
       "description": "Cotar os eixos da planta ativa, no total e por vão",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_api_help",
+      "description": "Consultar a API do Revit antes de escrever código",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

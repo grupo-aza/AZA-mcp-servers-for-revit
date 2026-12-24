@@ -13,6 +13,7 @@ import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_el
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
 import { registerExportRoomDataTool } from "./export_room_data.js";
+import { registerGetApiHelpTool } from "./get_api_help.js";
 import { registerGetAvailableFamilyTypesTool } from "./get_available_family_types.js";
 import { registerGetCurrentViewElementsTool } from "./get_current_view_elements.js";
 import { registerGetCurrentViewInfoTool } from "./get_current_view_info.js";
@@ -44,6 +45,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerDeleteElementTool,
   registerDimensionGridsTool,
   registerExportRoomDataTool,
+  registerGetApiHelpTool,
   registerGetAvailableFamilyTypesTool,
   registerGetCurrentViewElementsTool,
   registerGetCurrentViewInfoTool,

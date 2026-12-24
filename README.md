@@ -139,6 +139,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
 | `export_room_data` | Export all room data from the project |
+| `get_api_help` | Look up types and members in the running Revit version's API |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |
 | `query_stored_data` | Query stored project and room data |
@@ -146,6 +147,16 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `say_hello` | Display a greeting dialog in Revit (connection test) |
 
 ## Testing
+
+### Without Revit
+
+`tests/unit` covers the logic that doesn't depend on Revit. It runs on any computer with the .NET 8 SDK:
+
+```bash
+dotnet test tests/unit
+```
+
+### Inside Revit
 
 The test project uses [Nice3point.TUnit.Revit](https://github.com/Nice3point/RevitUnit) to run integration tests against a live Revit instance. No separate addin installation is required — the framework injects into the running Revit process automatically.
 
