@@ -18,6 +18,7 @@ import { registerDimensionGridsTool } from "./dimension_grids.js";
 import { registerExportRoomDataTool } from "./export_room_data.js";
 import { registerGetApiHelpTool } from "./get_api_help.js";
 import { registerGetAvailableFamilyTypesTool } from "./get_available_family_types.js";
+import { registerGetConnectorsTool } from "./get_connectors.js";
 import { registerGetCurrentViewElementsTool } from "./get_current_view_elements.js";
 import { registerGetCurrentViewInfoTool } from "./get_current_view_info.js";
 import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js";
@@ -58,6 +59,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerExportRoomDataTool,
   registerGetApiHelpTool,
   registerGetAvailableFamilyTypesTool,
+  registerGetConnectorsTool,
   registerGetCurrentViewElementsTool,
   registerGetCurrentViewInfoTool,
   registerGetMaterialQuantitiesTool,

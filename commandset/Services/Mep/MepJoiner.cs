@@ -36,6 +36,10 @@ namespace RevitMCPCommandSet.Services.Mep
         [JsonProperty("fitting")]
         public string Fitting { get; set; }
 
+        /// <summary>The fixture or equipment joined here, if any.</summary>
+        [JsonProperty("deviceId", NullValueHandling = NullValueHandling.Ignore)]
+        public long? DeviceId { get; set; }
+
         [JsonProperty("fittingId", NullValueHandling = NullValueHandling.Ignore)]
         public long? FittingId { get; set; }
 
@@ -54,7 +58,8 @@ namespace RevitMCPCommandSet.Services.Mep
     }
 
     /// <summary>
-    /// Adds the fittings where the open ends of pipes or conduits meet, or where one ends on the middle of a pipe.
+    /// Adds the fittings where the open ends of pipes or conduits meet, or where one ends on the middle of a pipe,
+    /// and connects the ends that are at a connector of a fixture or equipment.
     /// Each junction has its own transaction, so one that fails leaves the others alone.
     /// </summary>
     internal sealed class MepJoiner
@@ -64,11 +69,14 @@ namespace RevitMCPCommandSet.Services.Mep
 
         private readonly Document _doc;
         private readonly List<ElementId> _curves;
+        private readonly List<ElementId> _devices;
 
-        public MepJoiner(Document doc, IEnumerable<ElementId> curves)
+        /// <param name="devices">Fixtures, equipment or other families with connectors the curves may reach.</param>
+        public MepJoiner(Document doc, IEnumerable<ElementId> curves, IEnumerable<ElementId> devices)
         {
             _doc = doc;
             _curves = curves.Distinct(new IdComparer()).ToList();
+            _devices = devices.ToList();
         }
 
         public List<JunctionResult> Junctions { get; } = new List<JunctionResult>();
@@ -102,7 +110,8 @@ namespace RevitMCPCommandSet.Services.Mep
         {
             List<Connector> ends = EndsAt(point);
             List<MEPCurve> through = _curves.Select(Curve).Where(c => PassesThrough(c, point)).ToList();
-            if (ends.Count + through.Count < 2)
+            List<Connector> devices = DeviceConnectorsAt(point, ends);
+            if (ends.Count + through.Count + devices.Count < 2)
             {
                 OpenEnds.Add(PointMm.From(point));
                 return;
@@ -117,6 +126,16 @@ namespace RevitMCPCommandSet.Services.Mep
                 FamilyInstance fitting;
                 using (Transaction transaction = failures.Start(_doc, "AZAMCP: join pipes"))
                 {
+                    if (devices.Count > 0)
+                    {
+                        result.DeviceId = devices[0].Owner.Id.GetValue();
+                        if (ends.Count != 1 || through.Count > 0 || devices.Count > 1)
+                        {
+                            throw new InvalidOperationException(
+                                "Only one segment can reach a connector of a fixture or equipment. Draw one segment out of it and branch further along.");
+                        }
+                    }
+
                     foreach (MEPCurve curve in through)
                     {
                         if (!(curve is Pipe))
@@ -142,9 +161,17 @@ namespace RevitMCPCommandSet.Services.Mep
                         ends = EndsAt(point, pieces);
                     }
 
-                    PipeJunction.Plan plan = PipeJunction.Choose(ends.Select(Describe).ToList());
-                    result.Fitting = plan.Kind.ToString().ToLowerInvariant();
-                    fitting = Create(plan.Kind, plan.Order.Select(i => ends[i]).ToList());
+                    if (devices.Count > 0)
+                    {
+                        fitting = JoinToDevice(ends[0], devices[0], result);
+                    }
+                    else
+                    {
+                        PipeJunction.Plan plan = PipeJunction.Choose(ends.Select(Describe).ToList());
+                        result.Fitting = plan.Kind.ToString().ToLowerInvariant();
+                        fitting = Create(plan.Kind, plan.Order.Select(i => ends[i]).ToList());
+                    }
+
                     if (transaction.Commit() != TransactionStatus.Committed)
                     {
                         throw new InvalidOperationException(failures.Errors.Count > 0
@@ -155,14 +182,14 @@ namespace RevitMCPCommandSet.Services.Mep
 
                 _curves.AddRange(pieces);
                 Warnings.AddRange(failures.Warnings.Except(Warnings));
-                result.Connected = EndsAt(point).Count == 0;
+                result.Connected = EndsAt(point).Count == 0 && DeviceConnectorsAt(point, null).Count == 0;
                 if (fitting != null && fitting.IsValidObject)
                 {
                     result.FittingId = fitting.Id.GetValue();
                     result.FittingType = $"{fitting.Symbol.FamilyName}: {fitting.Symbol.Name}";
                     result.Connected &= fitting.MEPModel.ConnectorManager.Connectors
                         .Cast<Connector>()
-                        .Count(c => c.IsConnected) >= ends.Count;
+                        .Count(c => c.IsConnected) >= ends.Count + devices.Count;
                 }
 
                 if (!result.Connected)
@@ -177,6 +204,46 @@ namespace RevitMCPCommandSet.Services.Mep
                 result.Error = Explain(result.Fitting, ex);
             }
         }
+
+        /// <returns>The transition, or null when the pipe connects directly.</returns>
+        private FamilyInstance JoinToDevice(Connector end, Connector device, JunctionResult result)
+        {
+            // Read before connecting: Revit may move the device or give the pipe the device's system to make them fit.
+            Element curve = end.Owner;
+            var instance = (FamilyInstance)device.Owner;
+            Transform placed = instance.GetTransform();
+            ElementId system = SystemOf(curve);
+
+            FamilyInstance fitting = null;
+            if (PipeJunction.NeedsTransition(Describe(end), Describe(device)))
+            {
+                result.Fitting = "transition";
+                fitting = _doc.Create.NewTransitionFitting(end, device);
+            }
+            else
+            {
+                result.Fitting = "direct connection";
+                end.ConnectTo(device);
+            }
+
+            _doc.Regenerate();
+            if (!instance.GetTransform().AlmostEqual(placed))
+            {
+                throw new InvalidOperationException(
+                    $"Connecting would make Revit move element {instance.Id.GetValue()}, so it was left unconnected.");
+            }
+
+            if (SystemOf(curve).GetValue() != system.GetValue())
+            {
+                throw new InvalidOperationException(
+                    $"This connector would change the pipe's system from '{_doc.GetElement(system)?.Name}' to '{_doc.GetElement(SystemOf(curve))?.Name}', so it was left unconnected. Use a pipe of the connector's system.");
+            }
+
+            return fitting;
+        }
+
+        private static ElementId SystemOf(Element curve) =>
+            curve.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM)?.AsElementId() ?? ElementId.InvalidElementId;
 
         private FamilyInstance Create(FittingKind kind, List<Connector> ends)
         {
@@ -195,7 +262,7 @@ namespace RevitMCPCommandSet.Services.Mep
         private static string Explain(string fitting, Exception ex) =>
             fitting == null || ex is InvalidOperationException && !(ex is Autodesk.Revit.Exceptions.InvalidOperationException)
                 ? ex.Message
-                : $"Revit couldn't place the {fitting}: {ex.Message} Usual causes: the type has no {fitting} in its routing preferences or fittings, the family has no such size or angle, or the segments are too short for it.";
+                : $"Revit couldn't place the {fitting}: {ex.Message} Usual causes: the type has no {fitting} in its routing preferences or fittings, the family has no such size or angle, the segments are too short for it, or a fixture's connector is for another system.";
 
         private MEPCurve Curve(ElementId id) => (MEPCurve)_doc.GetElement(id);
 
@@ -205,6 +272,21 @@ namespace RevitMCPCommandSet.Services.Mep
                 .SelectMany(OpenEndsOf)
                 .Where(c => c.Origin.DistanceTo(point) <= Tolerance)
                 .ToList();
+
+        /// <param name="ends">Only connectors these can join count; null for any.</param>
+        private List<Connector> DeviceConnectorsAt(XYZ point, List<Connector> ends) =>
+            _devices
+                .SelectMany(id => OpenConnectorsOf(_doc.GetElement(id)))
+                .Where(c => c.Origin.DistanceTo(point) <= Tolerance && (ends == null || ends.Any(e => e.Domain == c.Domain)))
+                .ToList();
+
+        /// <summary>The free connectors of a fixture or equipment that a pipe or conduit can join.</summary>
+        public static IEnumerable<Connector> OpenConnectorsOf(Element device) =>
+            MepElements.ConnectorsOf(device).Where(c =>
+                c.ConnectorType == ConnectorType.End
+                && (c.Domain == Domain.DomainPiping || c.Domain == Domain.DomainCableTrayConduit)
+                && c.Shape == ConnectorProfileType.Round
+                && !c.IsConnected);
 
         public static IEnumerable<Connector> OpenEndsOf(MEPCurve curve) =>
             curve.ConnectorManager.Connectors

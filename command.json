@@ -165,12 +165,17 @@
     },
     {
       "commandName": "connect_pipes_and_conduits",
-      "description": "Conectar tubos e eletrodutos que já existem",
+      "description": "Conectar tubos e eletrodutos entre si, a aparelhos e a equipamentos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_view_image",
       "description": "Mostrar à IA a imagem de uma vista ou de elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_connectors",
+      "description": "Listar os pontos de ligação de aparelhos, equipamentos, tubos e eletrodutos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
