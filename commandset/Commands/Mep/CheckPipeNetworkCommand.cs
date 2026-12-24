@@ -12,6 +12,9 @@ namespace RevitMCPCommandSet.Commands.Mep
         public List<string> SystemTypes { get; set; }
         public List<long> ElementIds { get; set; }
         public List<PipeSlope.Minimum> MinSlopes { get; set; }
+
+        /// <summary>Where the network empties. Without any, the direction of the flow isn't checked.</summary>
+        public List<long> OutletIds { get; set; }
     }
 
     /// <summary>Looks for what stops a drainage network from working. Changes nothing.</summary>
@@ -68,22 +71,46 @@ namespace RevitMCPCommandSet.Commands.Mep
                 }
             }
 
+            // An outlet's open end is where the water should leave.
             List<object> openEnds = network.Values
-                .Where(e => e is Pipe || PipeLinks.IsPart(e))
+                .Where(e => (e is Pipe || PipeLinks.IsPart(e)) && request.OutletIds?.Contains(e.Id.GetValue()) != true)
                 .SelectMany(e => PipeLinks.EndsOf(e).Where(c => !c.IsConnected))
                 .Select(c => (object)new { elementId = c.Owner.Id.GetValue(), category = c.Owner.Category?.Name, point = PointMm.From(c.Origin) })
                 .ToList();
             List<object> lowPoints = LowPoints(network);
+            FlowDirection flow = request.OutletIds?.Count > 0
+                ? new FlowDirection(network, ModelLookup.Elements(doc, request.OutletIds).Select(doc.GetElement), Flat)
+                : null;
             return new
             {
-                ok = tooFlat.Count + openEnds.Count + lowPoints.Count == 0,
+                ok = tooFlat.Count + openEnds.Count + lowPoints.Count + (flow?.Against.Count + flow?.Unreached.Count ?? 0) == 0,
                 pipes = pipes.Count,
                 horizontalPipes = horizontal,
                 belowMinimum = new { count = tooFlat.Count, pipes = tooFlat.Take(MaxListed) },
                 lowPoints = new { count = lowPoints.Count, points = lowPoints.Take(MaxListed) },
-                openEnds = new { count = openEnds.Count, ends = openEnds.Take(MaxListed) }
+                openEnds = new { count = openEnds.Count, ends = openEnds.Take(MaxListed) },
+                flow = Describe(flow)
             };
         }
+
+        private static object Describe(FlowDirection flow) => flow == null
+            ? (object)"Not checked: give outletIds, where the network empties."
+            : new
+            {
+                againstFlow = new
+                {
+                    count = flow.Against.Count,
+                    pipes = flow.Against.Take(MaxListed).Select(u => new
+                    {
+                        pipeId = u.Pipe.Id.GetValue(),
+                        system = u.Pipe.MEPSystem?.Name,
+                        towardOutlet = PointMm.From(u.TowardOutlet),
+                        otherEnd = PointMm.From(u.Other),
+                        fall = Math.Round(UnitConversion.ToMillimeters(u.TowardOutlet.Z - u.Other.Z), 1)
+                    })
+                },
+                notConnectedToOutlet = new { count = flow.Unreached.Count, pipeIds = flow.Unreached.Take(MaxListed).Select(p => p.Id.GetValue()) }
+            };
 
         private static Dictionary<long, Element> Network(Document doc, CheckPipeNetworkRequest request)
         {
@@ -104,7 +131,7 @@ namespace RevitMCPCommandSet.Commands.Mep
                     // Fixtures and equipment end the search: beyond them is another network, such as cold water.
                     if (element is MEPCurve || PipeLinks.IsPart(element) || found.Count <= request.ElementIds.Count)
                     {
-                        foreach (Connector mate in MepElements.ConnectorsOf(element).Where(c => c.Domain == Domain.DomainPiping).SelectMany(MatesOf))
+                        foreach (Connector mate in MepElements.ConnectorsOf(element).Where(c => c.Domain == Domain.DomainPiping).SelectMany(PipeLinks.MatesOf))
                         {
                             queue.Enqueue(mate.Owner);
                         }
@@ -118,7 +145,7 @@ namespace RevitMCPCommandSet.Commands.Mep
             foreach (Pipe pipe in PipeLinks.PipesOf(doc, PipeLinks.SystemTypes(doc, request.SystemTypes)))
             {
                 found[pipe.Id.GetValue()] = pipe;
-                foreach (Element part in PipeLinks.EndsOf(pipe).SelectMany(MatesOf).Select(c => c.Owner).Where(PipeLinks.IsPart))
+                foreach (Element part in PipeLinks.EndsOf(pipe).SelectMany(PipeLinks.MatesOf).Select(c => c.Owner).Where(PipeLinks.IsPart))
                 {
                     found[part.Id.GetValue()] = part;
                 }
@@ -126,13 +153,6 @@ namespace RevitMCPCommandSet.Commands.Mep
 
             return found;
         }
-
-        private static IEnumerable<Connector> MatesOf(Connector connector) =>
-            connector.ConnectorType == ConnectorType.Logical || !connector.IsConnected
-                ? Enumerable.Empty<Connector>()
-                : connector.AllRefs.Cast<Connector>().Where(c =>
-                    c.ConnectorType != ConnectorType.Logical && c.Owner.Id.GetValue() != connector.Owner.Id.GetValue()
-                    && (c.Owner is MEPCurve || c.Owner is FamilyInstance));
 
         /// <summary>Joints that every pipe comes down to and none leaves.</summary>
         private static List<object> LowPoints(Dictionary<long, Element> network)
