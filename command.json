@@ -207,6 +207,21 @@
       "commandName": "place_views_on_sheet",
       "description": "Colocar vistas e tabelas em pranchas",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "transform_elements",
+      "description": "Mover, copiar, girar, espelhar, fixar e soltar elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "change_element_type",
+      "description": "Trocar o tipo de elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "join_elements",
+      "description": "Unir e desunir a geometria de elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }
