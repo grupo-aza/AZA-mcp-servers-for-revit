@@ -1,6 +1,6 @@
 using System.IO;
+using System.Reflection;
 using Autodesk.Revit.DB;
-using Autodesk.Revit.DB.IFC;
 using Autodesk.Revit.UI;
 using RevitMCPCommandSet.Utils;
 
@@ -79,18 +79,56 @@ namespace RevitMCPCommandSet.Commands.Files
                 return model;
             }
 
-            Document converted = app.Application.OpenIFCDocument(
-                ifc, new IFCImportOptions { Action = IFCImportAction.Link, Intent = IFCImportIntent.Reference });
+            // OpenIFCDocument would be simpler, but it fails when Revit has no template set for IFC files, which is usual.
+            Document host = app.Application.NewProjectDocument(UnitSystem.Metric);
             try
             {
-                converted.SaveAs(model, new SaveAsOptions { OverwriteExistingFile = true });
+                RunIfcImporter(host, ifc);
             }
             finally
             {
-                converted.Close(false);
+                host.Close(false);
             }
 
-            return model;
+            return File.Exists(model)
+                ? model
+                : throw new InvalidOperationException($"Revit couldn't convert '{ifc}'. The log beside it may say why.");
+        }
+
+        /// <summary>
+        /// Links the IFC to a throwaway model with Revit's own importer, which writes the converted model beside the IFC.
+        /// The importer isn't part of the API, hence the reflection.
+        /// </summary>
+        private static void RunIfcImporter(Document host, string ifc)
+        {
+            var options = new Dictionary<string, string> { ["Action"] = "Link", ["Intent"] = "Reference" };
+            try
+            {
+                Type type = IfcImporterAssembly().GetType("Revit.IFC.Import.Importer", true);
+                object importer = type.GetMethod("CreateImporter").Invoke(null, new object[] { host, ifc, options });
+                MethodInfo link = type.GetMethod("ReferenceIFC");
+                link.Invoke(importer, link.GetParameters().Length == 2 ? new object[] { host, ifc } : new object[] { host, ifc, options });
+            }
+            catch (TargetInvocationException ex) when (ex.InnerException != null)
+            {
+                throw new InvalidOperationException($"Revit couldn't convert '{ifc}': {ex.InnerException.Message}", ex.InnerException);
+            }
+        }
+
+        private static Assembly IfcImporterAssembly()
+        {
+            const string Name = "Revit.IFC.Import";
+            Assembly loaded = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == Name);
+            if (loaded != null)
+            {
+                return loaded;
+            }
+
+            string file = Path.Combine(Path.GetDirectoryName(typeof(Document).Assembly.Location), Name + ".dll");
+            return File.Exists(file)
+                ? Assembly.LoadFrom(file)
+                : throw new InvalidOperationException(
+                    "This Revit has no IFC importer where AZAMCP looks for it. Ask the user to link the IFC once in Revit (Insert > Link IFC).");
         }
 
         private static ElementId Link(UIApplication app, Document doc, FileLink file, string model)
