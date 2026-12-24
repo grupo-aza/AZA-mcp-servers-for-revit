@@ -3,11 +3,23 @@
     <OutputType>Exe</OutputType>
     <!-- The tests load the installed Revit, and an update can move it to a newer .NET: Revit 2025.5 runs on .NET 10. -->
     <RollForward>LatestMajor</RollForward>
+    <!-- The same as the command set, which RevitMCPSDK asks for. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <Configurations>Debug.R25;Debug.R26</Configurations>
     <Configurations>$(Configurations);Release.R25;Release.R26</Configurations>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" />
     <PackageReference Include="Nice3point.TUnit.Revit" Version="$(RevitVersion).*" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="RevitMCPSDK" Version="$(RevitVersion).*" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Always Release: a Debug build of the command set installs itself in the Revit of whoever runs the tests. -->
+    <ProjectReference Include="..\..\commandset\RevitMCPCommandSet.csproj" SetConfiguration="Configuration=Release R$(RevitVersion.Substring(2))" />
+    <ProjectReference Include="..\revit-ui-stub\RevitUiStub.csproj" ReferenceOutputAssembly="false" OutputItemType="RevitUiStub" SetConfiguration="Configuration=Release" />
+  </ItemGroup>
+  <Target Name="CopyRevitUiStub" AfterTargets="Build">
+    <Copy SourceFiles="@(RevitUiStub)" DestinationFolder="$(OutDir)ui-stub" />
+  </Target>
 </Project>

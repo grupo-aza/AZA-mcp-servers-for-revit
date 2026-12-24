@@ -36,7 +36,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
         protected override object Run(UIApplication app, Document doc, TagElementsRequest request)
         {
             CheckCount(request.ElementIds, "elementIds", 1000);
-            View view = ModelLookup.ViewOrOpen(app, request.ViewId);
+            View view = ModelLookup.ViewOrOpen(app, doc, request.ViewId);
             List<ElementId> ids = ModelLookup.Elements(doc, request.ElementIds);
             FamilySymbol type = request.TagTypeId.HasValue
                 ? ModelLookup.Get<FamilySymbol>(doc, request.TagTypeId.Value, "a tag type")

@@ -35,7 +35,7 @@ namespace RevitMCPCommandSet.Commands.Families
             }
             else if (request.Template != null)
             {
-                family = app.Application.NewFamilyDocument(FamilyTemplates.Find(app.Application, request.Template));
+                family = doc.Application.NewFamilyDocument(FamilyTemplates.Find(doc.Application, request.Template));
             }
             else
             {
@@ -45,12 +45,12 @@ namespace RevitMCPCommandSet.Commands.Families
                     throw new ArgumentException($"'{file}' is not the full path of a family file (.rfa) that exists.");
                 }
 
-                if (app.Application.Documents.Cast<Document>().Any(d => string.Equals(d.PathName, file, StringComparison.OrdinalIgnoreCase)))
+                if (doc.Application.Documents.Cast<Document>().Any(d => string.Equals(d.PathName, file, StringComparison.OrdinalIgnoreCase)))
                 {
                     throw new InvalidOperationException($"The user has {file} open in Revit. Ask them to close it first.");
                 }
 
-                family = app.Application.OpenDocumentFile(file);
+                family = doc.Application.OpenDocumentFile(file);
             }
 
             try

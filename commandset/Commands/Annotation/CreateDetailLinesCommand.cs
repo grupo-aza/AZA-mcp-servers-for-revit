@@ -30,7 +30,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
         protected override object Run(UIApplication app, Document doc, CreateDetailLinesRequest request)
         {
             CheckCount(request.Paths, "paths", 200);
-            View view = ModelLookup.ViewOrOpen(app, request.ViewId);
+            View view = ModelLookup.ViewOrOpen(app, doc, request.ViewId);
             var plane = new ViewPlane(view);
             List<List<long>> created = null;
             Change(doc, "Create detail lines", () => created = ForEach(request.Paths, "Path", path => Draw(doc, view, plane, path)));

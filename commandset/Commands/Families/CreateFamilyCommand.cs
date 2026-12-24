@@ -31,8 +31,8 @@ namespace RevitMCPCommandSet.Commands.Families
                 request.Types.Add(new TypeSpec { Name = name });
             }
 
-            string template = FamilyTemplates.Find(app.Application, request.Template);
-            return Make(doc, request, name, true, () => app.Application.NewFamilyDocument(template), RemoveInstructions);
+            string template = FamilyTemplates.Find(doc.Application, request.Template);
+            return Make(doc, request, name, true, () => doc.Application.NewFamilyDocument(template), RemoveInstructions);
         }
 
         /// <summary>Annotation templates come with a red note that says to delete it before use.</summary>

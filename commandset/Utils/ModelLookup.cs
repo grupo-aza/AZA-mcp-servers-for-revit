@@ -22,11 +22,11 @@ namespace RevitMCPCommandSet.Utils
         }
 
         /// <summary>The view with this id, or the open one when there is no id.</summary>
-        public static View ViewOrOpen(UIApplication app, long? viewId)
+        public static View ViewOrOpen(UIApplication app, Document doc, long? viewId)
         {
             View view = viewId.HasValue
-                ? Get<View>(app.ActiveUIDocument.Document, viewId.Value, "a view")
-                : app.ActiveUIDocument.ActiveGraphicalView
+                ? Get<View>(doc, viewId.Value, "a view")
+                : app?.ActiveUIDocument?.ActiveGraphicalView
                   ?? throw new InvalidOperationException("No drawing, 3D view or sheet is open. Give viewId.");
             return view.IsTemplate ? throw new ArgumentException($"'{view.Name}' is a view template, not a view.") : view;
         }
