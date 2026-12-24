@@ -132,6 +132,16 @@
       "commandName": "get_api_help",
       "description": "Consultar a API do Revit antes de escrever código",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "list_schedules",
+      "description": "Listar as tabelas do projeto",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_schedule_data",
+      "description": "Ler as linhas de uma tabela",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

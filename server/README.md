@@ -76,6 +76,8 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
 | `export_room_data` | Export all room data from the project |
+| `list_schedules` | List the model's schedules and their columns |
+| `get_schedule_data` | Read a schedule's rows as Revit displays them |
 | `get_api_help` | Look up types and members in the running Revit version's API |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |

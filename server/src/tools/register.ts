@@ -18,7 +18,9 @@ import { registerGetAvailableFamilyTypesTool } from "./get_available_family_type
 import { registerGetCurrentViewElementsTool } from "./get_current_view_elements.js";
 import { registerGetCurrentViewInfoTool } from "./get_current_view_info.js";
 import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js";
+import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
+import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerOperateElementTool } from "./operate_element.js";
 import { registerQueryStoredDataTool } from "./query_stored_data.js";
 import { registerSayHelloTool } from "./say_hello.js";
@@ -50,7 +52,9 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetCurrentViewElementsTool,
   registerGetCurrentViewInfoTool,
   registerGetMaterialQuantitiesTool,
+  registerGetScheduleDataTool,
   registerGetSelectedElementsTool,
+  registerListSchedulesTool,
   registerOperateElementTool,
   registerQueryStoredDataTool,
   registerSayHelloTool,
