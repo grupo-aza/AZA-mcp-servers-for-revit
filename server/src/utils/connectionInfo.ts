@@ -1,6 +1,6 @@
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { getAppDataDirectory } from "./appData.js";
 
 const DEFAULT_PORT = 8080;
 
@@ -13,9 +13,7 @@ export interface RevitConnectionInfo {
  * The Revit plugin writes its port and a per-session token here each time its listener starts.
  */
 export function getConnectionFilePath(): string {
-  const localAppData =
-    process.env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local");
-  return path.join(localAppData, "mcp-servers-for-revit", "connection.json");
+  return path.join(getAppDataDirectory(), "connection.json");
 }
 
 export function readConnectionInfo(): RevitConnectionInfo {

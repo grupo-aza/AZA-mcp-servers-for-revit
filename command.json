@@ -1,6 +1,6 @@
 {
   "name": "RevitMCPCommandSet",
-  "description": "Basic command collection for Revit AI assistance",
+  "description": "Comandos básicos para a IA trabalhar no Revit",
   "developer": {
     "name": "mcp-servers-for-revit",
     "email": "",
@@ -10,122 +10,122 @@
   "commands": [
     {
       "commandName": "say_hello",
-      "description": "Displays a greeting dialog",
+      "description": "Mostrar uma saudação no Revit, para testar a conexão",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_available_family_types",
-      "description": "get available family types",
+      "description": "Listar os tipos de família disponíveis no projeto",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_current_view_elements",
-      "description": "get current view elements",
+      "description": "Listar os elementos da vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_current_view_info",
-      "description": "get current view info",
+      "description": "Ler os dados da vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_selected_elements",
-      "description": "get selected elements",
+      "description": "Ler os elementos selecionados",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_point_based_element",
-      "description": "Create point-based elements like furniture",
+      "description": "Criar elementos por ponto, como portas, janelas e mobiliário",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_line_based_element",
-      "description": "Create line based element such as wall",
+      "description": "Criar elementos por linha, como paredes e vigas",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_surface_based_element",
-      "description": "Create surface-based elements like floors",
+      "description": "Criar elementos por superfície, como pisos e forros",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "color_splash",
-      "description": "Color elements by parameter value",
+      "description": "Colorir elementos pelo valor de um parâmetro",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "tag_walls",
-      "description": "Tag all the walls in the model",
+      "description": "Identificar todas as paredes da vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "delete_element",
-      "description": "Deletes elements using ElementId",
+      "description": "Excluir elementos do modelo",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "ai_element_filter",
-      "description": "AI element filter for querying elements by criteria",
+      "description": "Buscar elementos por categoria, tipo, vista ou região",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "operate_element",
-      "description": "Operate on elements (select, color, hide, isolate, etc)",
+      "description": "Selecionar, colorir, ocultar ou isolar elementos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "export_room_data",
-      "description": "Extract all rooms with detailed properties including area, volume, perimeter, and parameters",
+      "description": "Extrair os ambientes com área, volume, perímetro e parâmetros",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "get_material_quantities",
-      "description": "Calculate material quantities and takeoffs with area and volume calculations per material",
+      "description": "Calcular área e volume por material",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "analyze_model_statistics",
-      "description": "Analyze model complexity with element counts by category, type, family, and level",
+      "description": "Contar elementos por categoria, tipo, família e nível",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_grid",
-      "description": "Create grid system with smart spacing generation for project layout (alphabetic/numeric naming)",
+      "description": "Criar a malha de eixos com nomes automáticos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_structural_framing_system",
-      "description": "Create structural beam framing system with configurable spacing and direction",
+      "description": "Criar um sistema de vigas com espaçamento e direção definidos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_room",
-      "description": "Create and place rooms at specified locations with custom names, numbers, and properties",
+      "description": "Criar ambientes com nome e número",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "tag_rooms",
-      "description": "Create tags for all rooms in the current view displaying room name and number",
+      "description": "Identificar todos os ambientes da vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_level",
-      "description": "Create levels at specified elevations with automatic floor plan view generation",
+      "description": "Criar níveis e as plantas correspondentes",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "send_code_to_revit",
-      "description": "Execute dynamic C# code in Revit with access to the Document and Revit API",
+      "description": "Executar código C# escrito pela IA, com acesso total ao modelo",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "create_dimensions",
-      "description": "Create dimension annotations between elements or points in the current view",
+      "description": "Criar cotas entre elementos ou pontos na vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
       "commandName": "dimension_grids",
-      "description": "Add overall and bay-by-bay dimension strings to the grids in the active plan view",
+      "description": "Cotar os eixos da planta ativa, no total e por vão",
       "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]

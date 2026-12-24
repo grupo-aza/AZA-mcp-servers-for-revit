@@ -2,10 +2,10 @@
 
 MCP server for interacting with Autodesk Revit through AI assistants like Claude.
 
-This package is the MCP server component of [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit). It exposes Revit operations as MCP tools that AI clients can call. The server communicates with the [Revit plugin](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) over a local TCP socket to execute commands inside Revit.
+This is the MCP server of [AZAMCP](../README.md). It exposes Revit operations as tools that AI clients can call, and talks to the AZAMCP plugin inside Revit over a local TCP socket.
 
 > [!NOTE]
-> This server requires the mcp-servers-for-revit Revit plugin to be installed and running inside Revit. See the [full project README](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) for setup instructions.
+> The AZAMCP plugin must be installed and connected in Revit. See the [project README](../README.md).
 
 ## Setup
 

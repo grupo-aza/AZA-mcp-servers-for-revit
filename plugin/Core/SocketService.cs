@@ -47,7 +47,6 @@ namespace revit_mcp_plugin.Core
 
         private SocketService()
         {
-            _commandRegistry = new RevitCommandRegistry();
             _logger = new Logger();
         }
 
@@ -64,6 +63,9 @@ namespace revit_mcp_plugin.Core
         public void Initialize(UIApplication uiApp)
         {
             _uiApp = uiApp;
+
+            // Start empty: a command that was disabled since the last run must not stay callable.
+            _commandRegistry = new RevitCommandRegistry();
 
             // 初始化事件管理器
             // Initialize ExternalEventManager

@@ -1,13 +1,10 @@
 [![Cover Image](./assets/cover.png?v=2)](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit)
 
-# mcp-servers-for-revit
+# AZAMCP
 
 **Connect AI assistants to Autodesk Revit via the Model Context Protocol.**
 
-mcp-servers-for-revit enables AI clients like Claude, Cline, and other MCP-compatible tools to read, create, modify, and delete elements in Revit projects. It consists of three components: a TypeScript MCP server that exposes tools to AI, a C# Revit add-in that bridges commands into Revit, and a command set that implements the actual Revit API operations.
-
-> [!NOTE]
-> This is a fork of the original [revit-mcp](https://github.com/mcp-servers-for-revit/revit-mcp) project with additional tools and functionality improvements.
+AZAMCP is AZA's fork of [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit). It lets AI clients such as Claude read, create, modify, and delete elements in Revit projects. It has three parts: an MCP server that exposes tools to the AI, a C# add-in that runs inside Revit, and a command set with the actual Revit API operations.
 
 ## Architecture
 
@@ -32,21 +29,15 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
 - **Bun 1.4.5+**, only to build the MCP server
 - **Autodesk Revit 2020 - 2026** (any supported version)
 
-## Quick Start (Using a Release)
+## Installation
 
 > [!IMPORTANT]
-> The ZIPs linked below are upstream releases and don't include this fork's changes. To use this fork, build the plugin from source (see [Development](#development)) and copy the contents of `plugin/bin/AddIn <year> <config>/` in step 2.
+> The upstream releases don't include this fork's changes. Build the plugin from source as described in [Development](#development).
 
-1. Download the ZIP for your Revit version from the [Releases](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit/releases) page (e.g., `mcp-servers-for-revit-v1.0.0-Revit2025.zip`)
-
-2. Extract the ZIP and copy the contents to your Revit addins folder:
-   ```
-   %AppData%\Autodesk\Revit\Addins\<your Revit version>\
-   ```
-   After copying you should have:
+1. Close Revit and copy the contents of `plugin/bin/AddIn <year> <config>/` to your Revit addins folder, `%AppData%\Autodesk\Revit\Addins\<year>\`. You should have:
    ```
    Addins/2025/
-   ├── mcp-servers-for-revit.addin
+   ├── AZAMCP.addin
    └── revit_mcp_plugin/
        ├── RevitMCPPlugin.dll
        ├── ...
@@ -58,11 +49,15 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
                    └── ...
    ```
 
+2. If you used an earlier version, delete `mcp-servers-for-revit.addin` from that folder. Otherwise Revit tries to load the plugin twice.
+
 3. Configure the MCP server in your AI client (see [MCP Server Setup](#mcp-server-setup))
 
-4. Start Revit — if prompted about an unknown add-in, click **Always Load**
+4. Start Revit. If it asks about an unknown add-in, check that the name is AZAMCP and click **Always Load** (Sempre carregar)
 
-5. In Revit, click the **Settings** button on the mcp-servers-for-revit ribbon tab, enable the commands you want to use, and click **Save**
+5. In the **Add-Ins** (Complementos) tab, find the **AZAMCP** panel. Click **Configurações**, enable the commands the AI may use, and click **Salvar**
+
+6. Click **Conectar**. The button changes to **Desconectar** while the AI can reach this Revit
 
 ## MCP Server Setup
 
@@ -109,31 +104,14 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 
 ![Claude Desktop connection](./assets/claude.png)
 
-## Revit Plugin Setup
-
-If using a release ZIP, the plugin is already included. For manual installation:
-
-1. Build the plugin from `plugin/` (see [Development](#development))
-2. Copy `mcp-servers-for-revit.addin` to `%AppData%\Autodesk\Revit\Addins\<version>\`
-3. Copy the `revit_mcp_plugin/` folder to the same addins directory
-
-### Connection security
+## Connection Security
 
 The plugin can run arbitrary C# through `send_code_to_revit`, so it only accepts local, authenticated connections:
 
 - It listens on `127.0.0.1:8080` only, so other machines on the network can't reach it.
-- Each time you switch the service on, it writes a new random token to `%LOCALAPPDATA%\mcp-servers-for-revit\connection.json`. The MCP server reads that file and sends the token with every request. Requests without it are rejected.
+- Each time you click **Conectar**, it writes a new random token to `%LOCALAPPDATA%\AZAMCP\connection.json`. The MCP server reads that file and sends the token with every request. Requests without it are rejected.
 
 The MCP server therefore has to run on the same machine, as the same Windows user, as Revit. Update the plugin and the MCP server together: an older MCP server gets an `Unauthorized` error from a newer plugin.
-
-## Command Set Setup
-
-If using a release ZIP, the command set is pre-installed inside the plugin. For manual installation:
-
-1. Build the command set from `commandset/` (see [Development](#development))
-2. Inside the plugin's installation directory, create `Commands/RevitMCPCommandSet/<year>/`
-3. Copy the built DLLs into that folder
-4. Copy `command.json` (from repo root) into `Commands/RevitMCPCommandSet/`
 
 ## Supported Tools
 
@@ -294,7 +272,7 @@ mcp-servers-for-revit/
 A single `v*` tag drives the entire release. The [release workflow](.github/workflows/release.yml) automatically:
 
 - Builds the Revit plugin + command set for Revit 2020-2026
-- Creates a GitHub release with `mcp-servers-for-revit-vX.Y.Z-Revit<year>.zip` assets
+- Creates a GitHub release with `AZAMCP-vX.Y.Z-Revit<year>.zip` assets
 - Attaches `azamcp-server.exe` to the release
 
 To create a release:
@@ -321,4 +299,4 @@ Thank you to the original authors for creating the foundation that this project 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The AZA Sans and AZA Mono fonts in `plugin/UI/Fonts/` are under the SIL Open Font License; the AZA wordmark belongs to AZA and isn't covered by the MIT license.

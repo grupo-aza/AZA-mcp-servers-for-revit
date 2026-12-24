@@ -12,7 +12,7 @@ namespace revit_mcp_plugin.Core
     {
         public static string FilePath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "mcp-servers-for-revit",
+            "AZAMCP",
             "connection.json");
 
         public static void Write(int port, string token)

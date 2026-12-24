@@ -14,7 +14,7 @@ const TOKEN = "session-token";
 const LARGE_TEXT = "ção-é-漢字-".repeat(60_000);
 
 const appData = fs.mkdtempSync(path.join(os.tmpdir(), "azamcp-test-"));
-const connectionFile = path.join(appData, "mcp-servers-for-revit", "connection.json");
+const connectionFile = path.join(appData, "AZAMCP", "connection.json");
 const requests: { method: string; auth?: string; length: number }[] = [];
 
 let plugin: net.Server;

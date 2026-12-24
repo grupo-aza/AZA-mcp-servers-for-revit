@@ -1,4 +1,4 @@
-﻿using Autodesk.Revit.Attributes;
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using revit_mcp_plugin.UI;
@@ -10,16 +10,34 @@ namespace revit_mcp_plugin.Core
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            SettingsWindow window = new SettingsWindow();
+            if (!ShowWindow())
+            {
+                return Result.Cancelled;
+            }
+
+            // Commands are loaded when the service starts, so a running one restarts to pick up the change.
+            if (SocketService.Instance.IsRunning)
+            {
+                SocketService.Instance.Stop();
+                MCPServiceConnection.Connect(commandData.Application);
+            }
+
+            return Result.Succeeded;
+        }
+
+        /// <summary>
+        /// Modal, so that saving can apply the change while Revit is still running this command.
+        /// </summary>
+        /// <returns>True when the user saved.</returns>
+        internal static bool ShowWindow()
+        {
+            var window = new SettingsWindow(SocketService.Instance.IsRunning);
             _ = new System.Windows.Interop.WindowInteropHelper(window)
             {
                 Owner = System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle
             };
-            window.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
 
-            window.Show();
-
-            return Result.Succeeded;
+            return window.ShowDialog() == true;
         }
     }
 }
