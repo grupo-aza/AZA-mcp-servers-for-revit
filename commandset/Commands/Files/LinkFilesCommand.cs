@@ -164,7 +164,7 @@ namespace RevitMCPCommandSet.Commands.Files
             if (model == null)
             {
                 var options = new DWGImportOptions { Placement = placement, ThisViewOnly = file.OnlyInView };
-                return doc.Link(file.Path, options, ModelLookup.ViewOrOpen(app, file.ViewId), out ElementId drawing)
+                return doc.Link(file.Path, options, ModelLookup.ViewOrOpen(app, doc, file.ViewId), out ElementId drawing)
                     ? drawing
                     : throw new InvalidOperationException($"Revit couldn't link '{file.Path}'.");
             }

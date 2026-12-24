@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Stands in for Revit's RevitAPIUI.dll in the integration tests, which run Revit without its window. The real one
+    refuses to load there, and the commands name its types even when they don't use them.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>RevitAPIUI</AssemblyName>
+    <!-- Higher than any real one, so that it is accepted in its place. -->
+    <AssemblyVersion>99.0.0.0</AssemblyVersion>
+    <ImplicitUsings>true</ImplicitUsings>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2025</RevitVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" />
+  </ItemGroup>
+</Project>

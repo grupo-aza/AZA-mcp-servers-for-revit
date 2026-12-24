@@ -30,7 +30,11 @@ namespace RevitMCPCommandSet.Commands
         }
 
         /// <summary>Runs on Revit's thread. Whatever it throws undoes the whole command and reaches the AI.</summary>
+        /// <param name="app">Null in the integration tests, which have models but no Revit window.</param>
         protected abstract object Run(UIApplication app, Document doc, TRequest request);
+
+        /// <summary>For the integration tests: the command's work on a model, without the connection or Revit's window.</summary>
+        internal JToken RunOn(Document doc, TRequest request) => ToJson(Run(null, doc, request));
 
         public override object Execute(JObject parameters, string requestId)
         {

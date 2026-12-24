@@ -63,6 +63,7 @@
 
     <ItemGroup>
       <Reference Include="System.Net.Http" />
+      <InternalsVisibleTo Include="RevitMCPCommandSet.Tests" />
     </ItemGroup>
 
     <Target Name="DeployCommandSet" AfterTargets="Build">

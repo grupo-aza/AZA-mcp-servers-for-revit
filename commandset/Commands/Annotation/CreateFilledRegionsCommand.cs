@@ -30,7 +30,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
         protected override object Run(UIApplication app, Document doc, CreateFilledRegionsRequest request)
         {
             CheckCount(request.Regions, "regions", 100);
-            View view = ModelLookup.ViewOrOpen(app, request.ViewId);
+            View view = ModelLookup.ViewOrOpen(app, doc, request.ViewId);
             var plane = new ViewPlane(view);
             List<FilledRegion> created = null;
             Change(doc, "Create filled regions", () => created = ForEach(request.Regions, "Region", r => Draw(doc, view, plane, r)));

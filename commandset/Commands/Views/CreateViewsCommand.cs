@@ -196,7 +196,7 @@ namespace RevitMCPCommandSet.Commands.Views
         {
             XYZ place = request.From?.ToXyz() ?? throw new ArgumentException("An elevation needs from, the place of its mark.");
             XYZ look = Direction(request.LooksTo);
-            ViewPlan plan = app.ActiveUIDocument.ActiveGraphicalView as ViewPlan
+            ViewPlan plan = app?.ActiveUIDocument?.ActiveGraphicalView as ViewPlan
                             ?? new FilteredElementCollector(doc)
                                 .OfClass(typeof(ViewPlan))
                                 .Cast<ViewPlan>()

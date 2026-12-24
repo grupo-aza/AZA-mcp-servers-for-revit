@@ -33,7 +33,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
         protected override object Run(UIApplication app, Document doc, CreateTextNotesRequest request)
         {
             CheckCount(request.Notes, "notes", 200);
-            View view = ModelLookup.ViewOrOpen(app, request.ViewId);
+            View view = ModelLookup.ViewOrOpen(app, doc, request.ViewId);
             var plane = new ViewPlane(view);
             List<TextNote> created = null;
             Change(doc, "Create text notes", () => created = ForEach(request.Notes, "Note", n => Write(doc, view, plane, n)));
