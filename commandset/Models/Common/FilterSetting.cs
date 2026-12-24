@@ -63,7 +63,10 @@ namespace RevitMCPCommandSet.Models.Common
         /// 最大元素数量限制
         /// </summary>
         [JsonProperty("maxElements")]
-        public int MaxElements { get; set; } = 50; 
+        public int MaxElements { get; set; } = 50;
+        /// <summary>How many of the matching elements to skip, to continue a long list.</summary>
+        [JsonProperty("startIndex")]
+        public int StartIndex { get; set; }
         /// <summary>
         /// 验证过滤器设置的有效性，检查潜在的冲突
         /// </summary>

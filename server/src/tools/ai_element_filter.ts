@@ -53,6 +53,12 @@ export function registerAIElementFilterTool(server: McpServer) {
           .number()
           .optional()
           .describe("The maximum number of elements to find in a single tool invocation. Default is 50. Values exceeding 50 are not recommended for performance reasons."),
+        startIndex: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("How many matching elements to skip, to continue a long list. The reply says how many matched and the startIndex of the next ones."),
       })
         .describe("Configuration parameters for the Revit element filter tool. These settings determine which elements will be selected from the Revit project based on various filtering criteria. Multiple filters can be combined to achieve precise element selection. All spatial coordinates should be provided in millimeters."),
     },

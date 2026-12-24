@@ -23,7 +23,6 @@ namespace RevitMCPCommandSet.Services
         /// 执行结果（传出数据）
         /// </summary>
         public AIResult<List<long>> Result { get; private set; }
-        public string _floorName = "常规 - ";
         public bool _structural = true;
         private List<string> _warnings = new List<string>();
 
@@ -283,7 +282,7 @@ namespace RevitMCPCommandSet.Services
         /// </summary>
         public string GetName()
         {
-            return "创建面状构件";
+            return "Criar elementos por superfície";
         }
 
         /// <summary>
@@ -293,58 +292,31 @@ namespace RevitMCPCommandSet.Services
         /// <returns>符合厚度要求的楼板类型</returns>
         private FloorType CreateOrGetFloorType(Document doc, double thickness = 200 / 304.8)
         {
-
-            // 查找匹配厚度的楼板类型
-            FloorType existingType = new FilteredElementCollector(doc)
-                                     .OfClass(typeof(FloorType))                    // 仅获取FloorType类
-                                     .OfCategory(BuiltInCategory.OST_Floors)        // 仅获取楼板类别
-                                     .Cast<FloorType>()                            // 转换为FloorType类型
-                                     .FirstOrDefault(w => w.Name == $"{_floorName}{thickness * 304.8}mm");
+            string name = BasicTypes.GenericName(thickness);
+            List<FloorType> all = new FilteredElementCollector(doc)
+                .OfClass(typeof(FloorType))
+                .OfCategory(BuiltInCategory.OST_Floors)
+                .Cast<FloorType>()
+                .ToList();
+            FloorType existingType = all.FirstOrDefault(f => f.Name == name);
             if (existingType != null)
                 return existingType;
-            // 如果没有找到匹配的楼板类型，创建新的
-            FloorType baseFloorType = existingType = new FilteredElementCollector(doc)
-                                     .OfClass(typeof(FloorType))                    // 仅获取FloorType类
-                                     .OfCategory(BuiltInCategory.OST_Floors)        // 仅获取楼板类别
-                                     .Cast<FloorType>()                            // 转换为FloorType类型
-                                     .FirstOrDefault(w => w.Name.Contains("常规"));
-            if (existingType != null)
-            {
-                baseFloorType = existingType = new FilteredElementCollector(doc)
-                                     .OfClass(typeof(FloorType))                    // 仅获取FloorType类
-                                     .OfCategory(BuiltInCategory.OST_Floors)        // 仅获取楼板类别
-                                     .Cast<FloorType>()                            // 转换为FloorType类型
-                                     .FirstOrDefault();
-            }
 
-            // 复制楼板类型
-            FloorType newFloorType = null;
-            newFloorType = baseFloorType.Duplicate($"{_floorName}{thickness * 304.8}mm") as FloorType;
+            FloorType baseFloorType = BasicTypes.PreferGeneric(all)
+                ?? throw new InvalidOperationException("O modelo não tem um tipo de piso para copiar");
+            FloorType newFloorType = baseFloorType.Duplicate(name) as FloorType;
 
-            // 设置新楼板类型的厚度
-            // 获取构造层设置
+            // A single layer, or a floor copied from one with several would be as thick as all of them together.
             CompoundStructure cs = newFloorType.GetCompoundStructure();
             if (cs != null)
             {
-                // 获取所有层
-                IList<CompoundStructureLayer> layers = cs.GetLayers();
-                if (layers.Count > 0)
+                cs.SetLayers(new List<CompoundStructureLayer>
                 {
-                    // 计算当前总厚度
-                    double currentTotalThickness = cs.GetWidth();
-
-                    // 按比例调整每层厚度
-                    for (int i = 0; i < layers.Count; i++)
-                    {
-                        CompoundStructureLayer layer = layers[i];
-                        double newLayerThickness = thickness;
-                        cs.SetLayerWidth(i, newLayerThickness);
-                    }
-
-                    // 应用修改后的构造层设置
-                    newFloorType.SetCompoundStructure(cs);
-                }
+                    new CompoundStructureLayer(thickness, MaterialFunctionAssignment.Structure, cs.GetLayers()[0].MaterialId)
+                });
+                newFloorType.SetCompoundStructure(cs);
             }
+
             return newFloorType;
         }
 

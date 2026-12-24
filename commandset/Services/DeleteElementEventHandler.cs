@@ -85,7 +85,7 @@ namespace RevitMCPCommandSet.Services
         }
         public string GetName()
         {
-            return "删除元素";
+            return "Apagar elementos";
         }
     }
 }

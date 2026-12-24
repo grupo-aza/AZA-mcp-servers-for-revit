@@ -50,7 +50,7 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 }
                 else
                 {
-                    throw new TimeoutException("代码执行超时");
+                    throw new TimeoutException("O Revit demorou demais para executar o código");
                 }
             }
             catch (Exception ex)

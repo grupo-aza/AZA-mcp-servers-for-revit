@@ -26,8 +26,7 @@ namespace RevitMCPCommandSet.Services
         public AIResult<List<long>> Result { get; private set; }
         private List<string> _warnings = new List<string>();
 
-        public string _wallName = "常规 - ";
-        public string _ductName = "矩形风管 - ";
+        public string _ductName = "Duto retangular - ";
 
         /// <summary>
         /// 设置创建的参数
@@ -281,7 +280,7 @@ namespace RevitMCPCommandSet.Services
         /// </summary>
         public string GetName()
         {
-            return "创建线状构件";
+            return "Criar elementos por linha";
         }
 
         /// <summary>
@@ -293,34 +292,22 @@ namespace RevitMCPCommandSet.Services
         /// <exception cref="InvalidOperationException"></exception>
         private WallType CreateOrGetWallType(Document doc, double width = 200 / 304.8)
         {
-            // 如果没有有效的类型
-            // 先查找是否存在指定厚度的建筑墙类型
-            WallType existingType = new FilteredElementCollector(doc)
-                                    .OfClass(typeof(WallType))
-                                    .Cast<WallType>()
-                                    .FirstOrDefault(w => w.Name == $"{_wallName}{width * 304.8}mm");
+            // The name Revit in Portuguese gives its own generic walls, so theirs are reused.
+            string name = BasicTypes.GenericName(width);
+            List<WallType> basic = new FilteredElementCollector(doc)
+                .OfClass(typeof(WallType))
+                .Cast<WallType>()
+                .Where(w => w.Kind == WallKind.Basic)
+                .ToList();
+            WallType existingType = basic.FirstOrDefault(w => w.Name == name);
             if (existingType != null)
                 return existingType;
 
-            // 不存在则创建新的墙体类型，基于基本墙
-            WallType baseWallType = new FilteredElementCollector(doc)
-                                    .OfClass(typeof(WallType))
-                                    .Cast<WallType>()
-                                    .FirstOrDefault(w => w.Name.Contains("常规")); ;
-            if (baseWallType == null)
-            {
-                baseWallType = new FilteredElementCollector(doc)
-                                    .OfClass(typeof(WallType))
-                                    .Cast<WallType>()
-                                    .FirstOrDefault(); ;
-            }
+            WallType baseWallType = BasicTypes.PreferGeneric(basic)
+                ?? throw new InvalidOperationException("O modelo não tem um tipo de parede básica para copiar");
 
-            if (baseWallType == null)
-                throw new InvalidOperationException("未找到可用的基础墙类型");
-
-            // 复制墙体类型
             WallType newWallType = null;
-            newWallType = baseWallType.Duplicate($"{_wallName}{width * 304.8}mm") as WallType;
+            newWallType = baseWallType.Duplicate(name) as WallType;
 
             // 设置墙厚
             CompoundStructure cs = newWallType.GetCompoundStructure();
@@ -373,7 +360,7 @@ namespace RevitMCPCommandSet.Services
                                     .FirstOrDefault(d => d.Shape == ConnectorProfileType.Rectangular);
 
             if (baseDuctType == null)
-                throw new InvalidOperationException("未找到可用的基础矩形风管类型");
+                throw new InvalidOperationException("O modelo não tem um tipo de duto retangular para copiar");
 
             // 复制风管类型
             DuctType newDuctType = baseDuctType.Duplicate(typeName) as DuctType;

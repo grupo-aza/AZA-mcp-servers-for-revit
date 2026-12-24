@@ -9,6 +9,7 @@ namespace RevitMCPCommandSet.Commands.Views
         public List<string> Include { get; set; }
         public string Search { get; set; }
         public int Limit { get; set; } = 200;
+        public int StartIndex { get; set; }
     }
 
     /// <summary>Lists views and sheets, and the types and templates needed to create them.</summary>
@@ -25,8 +26,8 @@ namespace RevitMCPCommandSet.Commands.Views
             var result = new Dictionary<string, object>();
             foreach (string part in request.Include?.Count > 0 ? request.Include : new List<string> { "views", "sheets" })
             {
-                List<object> items = List(doc, part, request.Search?.Trim()).ToList();
-                result[part] = new { total = items.Count, items = items.Take(request.Limit) };
+                var page = new Page<object>(List(doc, part, request.Search?.Trim()).ToList(), request.StartIndex, request.Limit);
+                result[part] = new { total = page.Total, nextStart = page.NextStart, items = page.Items };
             }
 
             return result;

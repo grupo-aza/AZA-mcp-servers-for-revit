@@ -66,7 +66,7 @@ namespace RevitMCPCommandSet.Services
 
         public string GetName()
         {
-            return "获取选中元素";
+            return "Ler a seleção";
         }
     }
 }

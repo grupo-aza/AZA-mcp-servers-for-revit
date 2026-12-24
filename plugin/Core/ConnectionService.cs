@@ -69,7 +69,7 @@ namespace revit_mcp_plugin.Core
             // Get the current Revit version.
             var versionAdapter = new RevitMCPSDK.API.Utils.RevitVersionAdapter(_uiApp.Application);
             string currentVersion = versionAdapter.GetRevitVersion();
-            _logger.Info("当前 Revit 版本: {0}\nCurrent Revit version: {0}", currentVersion);
+            _logger.Info("Versão do Revit: {0}", currentVersion);
 
 
 
@@ -143,7 +143,7 @@ namespace revit_mcp_plugin.Core
                 foreach (string message in messages)
                 {
                     // Log the size only: the message carries the session token.
-                    System.Diagnostics.Trace.WriteLine($"收到消息: {message.Length}\nReceived message: {message.Length} characters");
+                    System.Diagnostics.Trace.WriteLine($"Mensagem recebida: {message.Length} caracteres");
 
                     WriteResponse(stream, ProcessJsonRPCRequest(message, out bool closeConnection));
                     if (closeConnection)

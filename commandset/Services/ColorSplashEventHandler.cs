@@ -332,7 +332,8 @@ namespace RevitMCPCommandSet.Services
                             string valueString = parameter.AsValueString();
                             if (!string.IsNullOrEmpty(valueString) &&
                                 (valueString == "是" || valueString == "否" ||
-                                 valueString == "Yes" || valueString == "No"))
+                                 valueString == "Yes" || valueString == "No" ||
+                                 valueString == "Sim" || valueString == "Não"))
                             {
                                 return parameter.AsInteger() == 1 ? "True" : "False";
                             }

@@ -44,6 +44,7 @@ namespace RevitMCPCommandSet.Services
         private List<string> _annotationCategoryList;
         private bool _includeHidden;
         private int _limit;
+        private int _start;
 
         // 执行结果
         public ViewElementsResult ResultInfo { get; private set; }
@@ -53,12 +54,13 @@ namespace RevitMCPCommandSet.Services
         private readonly ManualResetEvent _resetEvent = new ManualResetEvent(false);
 
         // 设置查询参数
-        public void SetQueryParameters(List<string> modelCategoryList, List<string> annotationCategoryList, bool includeHidden, int limit)
+        public void SetQueryParameters(List<string> modelCategoryList, List<string> annotationCategoryList, bool includeHidden, int limit, int start)
         {
             _modelCategoryList = modelCategoryList;
             _annotationCategoryList = annotationCategoryList;
             _includeHidden = includeHidden;
             _limit = limit;
+            _start = start;
             TaskCompleted = false;
             _resetEvent.Reset();
         }
@@ -129,13 +131,10 @@ namespace RevitMCPCommandSet.Services
                 }
 
                 // 限制返回数量
-                if (_limit > 0 && elements.Count > _limit)
-                {
-                    elements = elements.Take(_limit).ToList();
-                }
+                var page = new Page<Element>(elements.ToList(), _start, _limit);
 
                 // 构建结果
-                var elementInfos = elements.Select(e => new ElementInfo
+                var elementInfos = page.Items.Select(e => new ElementInfo
                 {
 #if REVIT2024_OR_GREATER
                     Id = e.Id.Value,
@@ -157,7 +156,8 @@ namespace RevitMCPCommandSet.Services
 #endif
                     ViewName = activeView.Name,
                     TotalElementsInView = new FilteredElementCollector(doc, activeView.Id).GetElementCount(),
-                    FilteredElementCount = elementInfos.Count,
+                    FilteredElementCount = page.Total,
+                    NextStart = page.NextStart,
                     Elements = elementInfos
                 };
             }
@@ -171,7 +171,7 @@ namespace RevitMCPCommandSet.Services
 
         public string GetName()
         {
-            return "获取当前视图元素";
+            return "Listar os elementos da vista atual";
         }
     }
 }

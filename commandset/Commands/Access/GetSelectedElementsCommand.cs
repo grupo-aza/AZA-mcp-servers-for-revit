@@ -42,12 +42,12 @@ namespace RevitMCPCommandSet.Commands.Access
                     }
                     else
                     {
-                        throw new TimeoutException("获取选中元素超时");
+                        throw new TimeoutException("O Revit demorou demais para ler a seleção");
                     }
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"获取选中元素失败: {ex.Message}");
+                    throw new Exception($"Não foi possível ler a seleção: {ex.Message}");
                 }
             }
         }

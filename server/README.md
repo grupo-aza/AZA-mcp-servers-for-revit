@@ -2,7 +2,7 @@
 
 MCP server for interacting with Autodesk Revit through AI assistants like Claude.
 
-This is the MCP server of [AZAMCP](../README.md). It exposes Revit operations as tools that AI clients can call, and talks to the AZAMCP plugin inside Revit over a local TCP socket.
+This is the MCP server of [AZAMCP](../README.md). It exposes Revit operations as tools that AI clients can call, and talks to the AZAMCP plugin inside Revit over a named pipe.
 
 ## Setup
 

@@ -35,7 +35,7 @@ namespace RevitMCPCommandSet.Commands
                 // 解析参数
                 data = parameters["data"].ToObject<List<LineElement>>();
                 if (data == null)
-                    throw new ArgumentNullException(nameof(data), "AI传入数据为空");
+                    throw new ArgumentNullException(nameof(data), "O pedido veio sem dados");
 
                 // 设置线状构件体参数
                 _handler.SetParameters(data);
@@ -47,12 +47,12 @@ namespace RevitMCPCommandSet.Commands
                 }
                 else
                 {
-                    throw new TimeoutException("创建线状构件操作超时");
+                    throw new TimeoutException("O Revit demorou demais para criar os elementos por linha");
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception($"创建线状构件失败: {ex.Message}");
+                throw new Exception($"Não foi possível criar os elementos por linha: {ex.Message}");
             }
         }
     }

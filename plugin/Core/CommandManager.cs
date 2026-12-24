@@ -47,9 +47,9 @@ namespace revit_mcp_plugin.Core
         /// </summary>
         public void LoadCommands()
         {
-            _logger.Info("开始加载命令\nStart loading command.");
+            _logger.Info("Carregando os comandos.");
             string currentVersion = _versionAdapter.GetRevitVersion();
-            _logger.Info("当前 Revit 版本: {0}\nCurrent Revit version: {0}", currentVersion);
+            _logger.Info("Versão do Revit: {0}", currentVersion);
 
             // 从配置加载外部命令
             // Load external commands from the configuration file.
@@ -59,7 +59,7 @@ namespace revit_mcp_plugin.Core
                 {
                     if (!commandConfig.Enabled)
                     {
-                        _logger.Info("跳过禁用的命令: {0}\nSkipping disabled command: {0}", commandConfig.CommandName);
+                        _logger.Info("Comando desligado: {0}", commandConfig.CommandName);
                         continue;
                     }
 
@@ -69,7 +69,7 @@ namespace revit_mcp_plugin.Core
                         commandConfig.SupportedRevitVersions.Length > 0 &&
                         !_versionAdapter.IsVersionSupported(commandConfig.SupportedRevitVersions))
                     {
-                        _logger.Warning("命令 {0} 不支持当前 Revit 版本 {1}，已跳过\nThe command {0} is not supported by the current Revit version ({1}) and it has been skipped.",
+                        _logger.Warning("O comando {0} não funciona no Revit {1} e foi ignorado.",
                             commandConfig.CommandName, currentVersion);
                         continue;
                     }
@@ -86,11 +86,11 @@ namespace revit_mcp_plugin.Core
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error("加载命令 {0} 失败: {1}\nFailed to load command {0}: {1}", commandConfig.CommandName, ex.Message);
+                    _logger.Error("Não foi possível carregar o comando {0}: {1}", commandConfig.CommandName, ex.Message);
                 }
             }
 
-            _logger.Info("命令加载完成\nCommand loading complete.");
+            _logger.Info("Comandos carregados.");
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace revit_mcp_plugin.Core
 
                 if (!File.Exists(assemblyPath))
                 {
-                    _logger.Error("命令程序集不存在: {0}\nCommand assembly does not exist: {0}", assemblyPath);
+                    _logger.Error("A DLL de comandos não existe: {0}", assemblyPath);
                     return;
                 }
 
@@ -168,7 +168,7 @@ namespace revit_mcp_plugin.Core
                             if (command.CommandName == config.CommandName)
                             {
                                 _commandRegistry.RegisterCommand(command);
-                                _logger.Info("已注册命令 [{0}]: {1}\nRegistered command [{0}]: {1}",
+                                _logger.Info("Comando registrado [{0}]: {1}",
                                     command.CommandName, Path.GetFileName(assemblyPath));
                                 break; // 找到匹配的命令后退出循环 - Exit the loop after finding a matching command.
                             }
@@ -177,14 +177,14 @@ namespace revit_mcp_plugin.Core
                         {
                             // Constructors run through reflection, which wraps the real error.
                             Exception cause = (ex as TargetInvocationException)?.InnerException ?? ex;
-                            _logger.Error("创建命令实例失败 [{0}]: {1}\nFailed to create command instance [{0}]: {1}", type.FullName, cause.Message);
+                            _logger.Error("Não foi possível criar o comando [{0}]: {1}", type.FullName, cause.Message);
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error("加载命令程序集失败: {0}\nFailed to load command assembly: {0}", ex.Message);
+                _logger.Error("Não foi possível carregar a DLL de comandos: {0}", ex.Message);
             }
         }
     }

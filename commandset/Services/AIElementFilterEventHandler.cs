@@ -60,14 +60,14 @@ namespace RevitMCPCommandSet.Services
                     throw new Exception("No elements matched the filter. Check the filter settings.");
                 // 过滤器最大个数限制
                 string message = "";
-                if (FilterSetting.MaxElements > 0)
+                var page = new Page<Element>(elementList.ToList(), FilterSetting.StartIndex, FilterSetting.MaxElements);
+                if (page.Items.Count == 0)
+                    throw new Exception($"Only {page.Total} elements matched the filter, so none is left from startIndex {FilterSetting.StartIndex} on.");
+                elementList = page.Items;
+                if (page.Items.Count < page.Total)
                 {
-                    if (elementList.Count > FilterSetting.MaxElements)
-                    {
-                        int matchedCount = elementList.Count;
-                        elementList = elementList.Take(FilterSetting.MaxElements).ToList();
-                        message = $". {matchedCount} elements matched the filter; only the first {FilterSetting.MaxElements} are returned";
-                    }
+                    message = $". {page.Total} elements matched the filter; these are numbers {FilterSetting.StartIndex + 1} to {FilterSetting.StartIndex + page.Items.Count}";
+                    message += page.NextStart.HasValue ? $". For the next ones, repeat with startIndex {page.NextStart}" : ", the last ones";
                 }
 
                 // 获取指定Id元素的信息

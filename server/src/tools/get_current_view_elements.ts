@@ -27,7 +27,13 @@ export function registerGetCurrentViewElementsTool(server: McpServer) {
       limit: z
         .number()
         .optional()
-        .describe("Maximum number of elements to return"),
+        .describe("Maximum number of elements to return (default 100). FilteredElementCount says how many match"),
+      startIndex: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe("Where to start, to continue a long list: the NextStart of the previous reply"),
     },
     async (args, extra) => {
       const params = {
@@ -35,6 +41,7 @@ export function registerGetCurrentViewElementsTool(server: McpServer) {
         annotationCategoryList: args.annotationCategoryList || [],
         includeHidden: args.includeHidden || false,
         limit: args.limit || 100,
+        startIndex: args.startIndex ?? 0,
       };
 
       try {
