@@ -122,6 +122,11 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |
 | `change_element_type` | Swap elements to another type |
 | `join_elements` | Join or unjoin geometry, or set which element cuts the other |
+| `list_annotation_types` | List text types, line styles, filled regions, tags and dimension types |
+| `tag_elements` | Tag elements of any category in a view |
+| `create_text_notes` | Write text notes in a view or sheet |
+| `create_detail_lines` | Draw detail lines in a view |
+| `create_filled_regions` | Draw filled regions in a view |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
