@@ -215,6 +215,34 @@ namespace RevitMCPCommandSet.Utils
             request.Report = report;
         }
 
+        /// <summary>
+        /// For commands that only read but need something in the model for a moment, such as a view to export.
+        /// Rolls it back and keeps it out of the change history.
+        /// </summary>
+        public static void RunTemporarily(Document doc, string name, Action work)
+        {
+            Record(doc, () =>
+            {
+                using (var group = new TransactionGroup(doc, UndoName(name)))
+                {
+                    group.Start();
+                    try
+                    {
+                        work();
+                    }
+                    finally
+                    {
+                        TransactionStatus status = group.RollBack();
+                        if (status != TransactionStatus.RolledBack)
+                        {
+                            throw new InvalidOperationException(
+                                $"Revit didn't confirm that the temporary change was rolled back (status {status}). Ask the user to press Ctrl+Z if the model changed.");
+                        }
+                    }
+                }
+            });
+        }
+
         /// <summary>Hands Revit its own Undo command. Throws when the last action in the model isn't ours.</summary>
         public static PendingUndo PostUndo(UIApplication app)
         {

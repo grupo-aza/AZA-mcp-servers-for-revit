@@ -167,6 +167,11 @@
       "commandName": "connect_pipes_and_conduits",
       "description": "Conectar tubos e eletrodutos que já existem",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_view_image",
+      "description": "Mostrar à IA a imagem de uma vista ou de elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

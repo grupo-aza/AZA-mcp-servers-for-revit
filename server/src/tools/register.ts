@@ -24,6 +24,7 @@ import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js"
 import { registerGetRevitStatusTool } from "./get_revit_status.js";
 import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
+import { registerGetViewImageTool } from "./get_view_image.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerOperateElementTool } from "./operate_element.js";
 import { registerQueryStoredDataTool } from "./query_stored_data.js";
@@ -63,6 +64,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetRevitStatusTool,
   registerGetScheduleDataTool,
   registerGetSelectedElementsTool,
+  registerGetViewImageTool,
   registerListSchedulesTool,
   registerOperateElementTool,
   registerQueryStoredDataTool,
