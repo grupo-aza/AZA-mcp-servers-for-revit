@@ -274,7 +274,7 @@ namespace RevitMCPCommandSet.Services
         /// </summary>
         public string GetName()
         {
-            return "创建点状构件";
+            return "Criar elementos por ponto";
         }
 
     }

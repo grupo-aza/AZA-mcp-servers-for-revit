@@ -720,7 +720,7 @@ namespace RevitMCPCommandSet.Utils
         {
             // 1. 参数验证
             if (face == null)
-                throw new ArgumentNullException(nameof(face), "面不能为空");
+                throw new ArgumentNullException(nameof(face), "A face não pode ser nula");
 
             // 2. 获取面的法向量，用于后续可能需要的垂直向量计算
             XYZ faceNormal = face.ComputeNormal(new UV(0.5, 0.5));
@@ -728,7 +728,7 @@ namespace RevitMCPCommandSet.Utils
             // 3. 获取面的外轮廓
             EdgeArrayArray edgeLoops = face.EdgeLoops;
             if (edgeLoops.Size == 0)
-                throw new ArgumentException("面没有有效的边循环", nameof(face));
+                throw new ArgumentException("A face não tem um contorno válido", nameof(face));
 
             // 通常第一个循环是外轮廓
             EdgeArray outerLoop = edgeLoops.get_Item(0);
@@ -757,7 +757,7 @@ namespace RevitMCPCommandSet.Utils
 
             if (edgeDirections.Count < 4) // 确保至少有4条边
             {
-                throw new ArgumentException("提供的面没有足够的边来形成有效的形状", nameof(face));
+                throw new ArgumentException("A face não tem arestas suficientes para formar um contorno", nameof(face));
             }
 
             // 5. 将相似方向的边分组
@@ -843,7 +843,7 @@ namespace RevitMCPCommandSet.Utils
             else
             {
                 // 无法提取有效的方向（极少发生）
-                throw new InvalidOperationException("无法从面中提取有效的方向");
+                throw new InvalidOperationException("Não foi possível achar a direção da face");
             }
         }
 
@@ -993,7 +993,7 @@ namespace RevitMCPCommandSet.Utils
         public static Level FindNearestLevel(this Document doc, double height)
         {
             if (doc == null)
-                throw new ArgumentNullException(nameof(doc), "文档不能为空");
+                throw new ArgumentNullException(nameof(doc), "O documento não pode ser nulo");
 
             // 直接使用LINQ查询获取距离最近的标高
             return new FilteredElementCollector(doc)

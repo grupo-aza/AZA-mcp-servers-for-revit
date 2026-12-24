@@ -34,16 +34,16 @@ namespace revit_mcp_plugin.Configuration
                 {
                     string json = File.ReadAllText(_configPath);
                     Config = JsonConvert.DeserializeObject<FrameworkConfig>(json);
-                    _logger.Info("已加载配置文件: {0}\nConfiguration file loaded: {0}", _configPath);
+                    _logger.Info("Configuração carregada: {0}", _configPath);
                 }
                 else
                 {
-                    _logger.Error("未找到配置文件\nNo configuration file found.");
+                    _logger.Error("Arquivo de configuração não encontrado.");
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error("加载配置文件失败: {0}\nFailed to load configuration file: {0}", ex.Message);
+                _logger.Error("Não foi possível carregar a configuração: {0}", ex.Message);
             }
 
             // 记录加载时间

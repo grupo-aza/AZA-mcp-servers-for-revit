@@ -65,7 +65,7 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 }
                 else
                 {
-                    using (var transaction = new Transaction(doc, "执行AI代码"))
+                    using (var transaction = new Transaction(doc, "Código da IA"))
                     {
                         transaction.Start();
 
@@ -232,7 +232,7 @@ namespace AIGeneratedCode
 
         public string GetName()
         {
-            return "执行AI代码";
+            return "Código da IA";
         }
     }
 
