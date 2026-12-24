@@ -20,7 +20,21 @@ namespace RevitMCPCommandSet.Commands
     /// </summary>
     public abstract class RevitCommandBase : ExternalEventCommandBase
     {
+        // Long enough for a user who is just closing a dialog, short enough not to keep the AI guessing.
+        private static readonly TimeSpan DialogPatience = TimeSpan.FromSeconds(3);
+
+        private static volatile RunningCommand _running;
+
         private readonly GatedEventHandler _gatedHandler;
+
+        /// <summary>The command Revit's thread is running, or null.</summary>
+        public static RunningCommand Running => _running;
+
+        public sealed class RunningCommand
+        {
+            public string Name { get; set; }
+            public DateTime StartedAt { get; set; }
+        }
 
         protected RevitCommandBase(IWaitableExternalEventHandler handler, UIApplication uiApp)
             : this(new GatedEventHandler(handler), uiApp)
@@ -31,6 +45,8 @@ namespace RevitMCPCommandSet.Commands
             : base(gatedHandler, uiApp)
         {
             _gatedHandler = gatedHandler;
+            _gatedHandler.Owner = this;
+            RevitDialogs.Attach(uiApp);
         }
 
         /// <summary>
@@ -53,7 +69,8 @@ namespace RevitMCPCommandSet.Commands
 
         /// <summary>
         /// Runs the handler on Revit's thread. <paramref name="timeoutMilliseconds"/> limits how long to wait for
-        /// Revit to start it; once started it runs to completion. Rethrows anything the handler threw.
+        /// Revit to start it, and an open dialog ends that wait early; once started it runs to completion.
+        /// Rethrows anything the handler threw.
         /// </summary>
         /// <returns>Always true; failures throw. Kept as bool so existing commands compile unchanged.</returns>
         protected new bool RaiseAndWaitForCompletion(int timeoutMilliseconds = 10000)
@@ -61,8 +78,24 @@ namespace RevitMCPCommandSet.Commands
             RequestGate.Run run = _gatedHandler.Gate.Begin();
             Event.Raise();
 
-            if (!_gatedHandler.Gate.Wait(run, timeoutMilliseconds))
+            RevitDialogs.OpenDialog dialog = null;
+            DateTime? blockedSince = null;
+            bool IsBlockedByDialog()
             {
+                dialog = RevitDialogs.FindOpen();
+                blockedSince = dialog == null ? null : blockedSince ?? DateTime.UtcNow;
+                return blockedSince.HasValue && DateTime.UtcNow - blockedSince.Value >= DialogPatience;
+            }
+
+            if (!_gatedHandler.Gate.Wait(run, timeoutMilliseconds, IsBlockedByDialog))
+            {
+                if (dialog != null)
+                {
+                    throw new TimeoutException(
+                        $"Revit can't start '{CommandName}' because it is blocked by {dialog}. The request was cancelled and nothing was changed. " +
+                        "Ask the user to answer or close that window, then try again.");
+                }
+
                 throw new TimeoutException(
                     $"Revit didn't start '{CommandName}' within {timeoutMilliseconds / 1000.0:0.#} s, so it was cancelled and nothing was changed. " +
                     "Revit only runs add-in requests while it's idle: close any open dialog or finish the current command, then try again.");
@@ -87,6 +120,8 @@ namespace RevitMCPCommandSet.Commands
 
             public RequestGate Gate { get; } = new RequestGate();
 
+            public RevitCommandBase Owner { get; set; }
+
             public void Execute(UIApplication app)
             {
                 // Null for a leftover event whose request already timed out and was cancelled.
@@ -97,6 +132,7 @@ namespace RevitMCPCommandSet.Commands
                 }
 
                 Exception error = null;
+                _running = new RunningCommand { Name = Owner.CommandName, StartedAt = DateTime.Now };
                 try
                 {
                     ((IExternalEventHandler)Inner).Execute(app);
@@ -108,6 +144,7 @@ namespace RevitMCPCommandSet.Commands
                 }
                 finally
                 {
+                    _running = null;
                     Gate.Finish(run, error);
                 }
             }

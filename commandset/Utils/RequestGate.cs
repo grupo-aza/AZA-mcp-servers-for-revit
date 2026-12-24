@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading;
 
 namespace RevitMCPCommandSet.Utils
@@ -11,6 +12,8 @@ namespace RevitMCPCommandSet.Utils
     /// <remarks>Has no Revit dependencies so it can be tested outside Revit.</remarks>
     public sealed class RequestGate
     {
+        private const int PollMilliseconds = 500;
+
         private enum State
         {
             Idle,
@@ -96,11 +99,22 @@ namespace RevitMCPCommandSet.Utils
         /// Waits up to <paramref name="startTimeoutMilliseconds"/> for Revit to start the request. Returns false
         /// if it didn't, after cancelling it. Once started, waits for it to finish, however long that takes.
         /// </summary>
-        public bool Wait(Run run, int startTimeoutMilliseconds)
+        /// <param name="isBlocked">Checked about every half second; once true, stops waiting for the request to start.</param>
+        public bool Wait(Run run, int startTimeoutMilliseconds, Func<bool> isBlocked = null)
         {
-            if (run.Completed.Wait(startTimeoutMilliseconds))
+            Stopwatch waited = Stopwatch.StartNew();
+            while (true)
             {
-                return true;
+                long remaining = startTimeoutMilliseconds - waited.ElapsedMilliseconds;
+                if (run.Completed.Wait((int)Math.Max(0, Math.Min(remaining, PollMilliseconds))))
+                {
+                    return true;
+                }
+
+                if (remaining <= PollMilliseconds || isBlocked?.Invoke() == true)
+                {
+                    break;
+                }
             }
 
             if (Cancel(run))

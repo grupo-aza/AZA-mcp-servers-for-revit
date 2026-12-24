@@ -17,6 +17,7 @@ const appData = fs.mkdtempSync(path.join(os.tmpdir(), "azamcp-test-"));
 const connectionFile = path.join(appData, "AZAMCP", "connection.json");
 const requests: { method: string; auth?: string; length: number }[] = [];
 
+let releaseStuckCommand: (() => void) | undefined;
 let plugin: net.Server;
 let port: number;
 let client: Client;
@@ -55,6 +56,12 @@ beforeAll(async () => {
         buffer = buffer.slice(end + 1);
         const request = JSON.parse(line);
         requests.push({ method: request.method, auth: request.auth, length: line.length });
+        if (request.method === "export_room_data") {
+          // Revit stuck on a dialog: the reply only comes when the test lets it through.
+          releaseStuckCommand = () =>
+            socket.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: {} }) + "\n");
+          continue;
+        }
 
         const bytes = Buffer.from(
           JSON.stringify({ jsonrpc: "2.0", id: request.id, ...reply(request) }) + "\n"
@@ -127,6 +134,17 @@ test("reports that Revit is not listening", async () => {
   writeConnection(TOKEN);
   expect(result.isError).toBe(true);
   expect(result.text).toContain("Could not connect to Revit");
+});
+
+test("answers get_revit_status while another command is stuck", async () => {
+  const stuck = call("export_room_data");
+  while (!releaseStuckCommand) {
+    await Bun.sleep(20);
+  }
+  const status = await Promise.race([call("get_revit_status"), Bun.sleep(3000).then(() => undefined)]);
+  releaseStuckCommand();
+  await stuck;
+  expect(status?.isError).toBe(false);
 });
 
 test("stores and updates projects and rooms in the user's app data", async () => {
