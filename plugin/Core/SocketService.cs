@@ -305,7 +305,8 @@ namespace revit_mcp_plugin.Core
                 if (!_commandRegistry.TryGetCommand(request.Method, out var command))
                 {
                     return CreateErrorResponse(request.Id, JsonRPCErrorCodes.MethodNotFound,
-                        $"Method '{request.Method}' not found");
+                        $"Revit has no active command named '{request.Method}'. If it's new in this version, ask the user to turn it on " +
+                        "in Revit: Add-Ins (Complementos) tab, AZAMCP panel, Configurações.");
                 }
 
                 // 执行命令
