@@ -128,11 +128,13 @@ namespace AIGeneratedCode
 
             var syntaxTree = CSharpSyntaxTree.ParseText(wrappedCode);
 
-            // 添加必要的程序集引用（引用所有已加载的程序集）
+            // 添加必要的程序集引用（引用所有已加载的程序集，按简单名称去重以避免冲突）
             var references = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
-                .Select(a => MetadataReference.CreateFromFile(a.Location))
-                .Cast<MetadataReference>()
+                .GroupBy(a => a.GetName().Name)
+                .Select(g => g.First())
+                .Select(a => TryCreateReference(a.Location))
+                .Where(r => r != null)
                 .ToList();
 
             // 编译代码
@@ -142,6 +144,18 @@ namespace AIGeneratedCode
                 references: references,
                 options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
+
+            // Other add-ins may have protected or native-wrapped DLLs loaded. One reference the compiler can't
+            // read fails every snippet, so drop those; Roslyn has no symbol for a reference it couldn't load.
+            var unreadable = references
+                .Where(r => compilation.GetAssemblyOrModuleSymbol(r) == null)
+                .ToList();
+            if (unreadable.Count > 0)
+            {
+                System.Diagnostics.Trace.WriteLine(
+                    $"send_code_to_revit skipped unreadable references: {string.Join(", ", unreadable.Select(r => r.Display))}");
+                compilation = compilation.RemoveReferences(unreadable);
+            }
 
             using (var ms = new MemoryStream())
             {
@@ -184,6 +198,22 @@ namespace AIGeneratedCode
             catch (Exception)
             {
                 return new JValue(result.ToString());
+            }
+        }
+
+        /// <summary>
+        /// Returns a compiler reference for the file, or null when it can't be opened (e.g. deleted or locked).
+        /// </summary>
+        private static MetadataReference TryCreateReference(string path)
+        {
+            try
+            {
+                return MetadataReference.CreateFromFile(path);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is BadImageFormatException)
+            {
+                System.Diagnostics.Trace.WriteLine($"send_code_to_revit skipped reference {path}: {ex.Message}");
+                return null;
             }
         }
 
