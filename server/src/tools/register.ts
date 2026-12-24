@@ -6,7 +6,9 @@ import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerChangeElementTypeTool } from "./change_element_type.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
+import { registerCreateDetailLinesTool } from "./create_detail_lines.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
+import { registerCreateFilledRegionsTool } from "./create_filled_regions.js";
 import { registerCreateGridTool } from "./create_grid.js";
 import { registerCreateLevelTool } from "./create_level.js";
 import { registerCreateLineBasedElementTool } from "./create_line_based_element.js";
@@ -16,6 +18,7 @@ import { registerCreateRoomTool } from "./create_room.js";
 import { registerCreateSheetsTool } from "./create_sheets.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
 import { registerCreateSurfaceBasedElementTool } from "./create_surface_based_element.js";
+import { registerCreateTextNotesTool } from "./create_text_notes.js";
 import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
@@ -31,6 +34,7 @@ import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
 import { registerGetViewImageTool } from "./get_view_image.js";
 import { registerJoinElementsTool } from "./join_elements.js";
+import { registerListAnnotationTypesTool } from "./list_annotation_types.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerListViewsTool } from "./list_views.js";
 import { registerOperateElementTool } from "./operate_element.js";
@@ -44,6 +48,7 @@ import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
 import { registerTagAllRoomsTool } from "./tag_all_rooms.js";
 import { registerTagAllWallsTool } from "./tag_all_walls.js";
+import { registerTagElementsTool } from "./tag_elements.js";
 import { registerTransformElementsTool } from "./transform_elements.js";
 import { registerUndoLastChangeTool } from "./undo_last_change.js";
 
@@ -56,7 +61,9 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
+  registerCreateDetailLinesTool,
   registerCreateDimensionsTool,
+  registerCreateFilledRegionsTool,
   registerCreateGridTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
@@ -66,6 +73,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
+  registerCreateTextNotesTool,
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
@@ -81,6 +89,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetSelectedElementsTool,
   registerGetViewImageTool,
   registerJoinElementsTool,
+  registerListAnnotationTypesTool,
   registerListSchedulesTool,
   registerListViewsTool,
   registerOperateElementTool,
@@ -94,6 +103,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerStoreRoomDataTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
+  registerTagElementsTool,
   registerTransformElementsTool,
   registerUndoLastChangeTool,
 ];
@@ -103,7 +113,9 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
+  registerCreateDetailLinesTool,
   registerCreateDimensionsTool,
+  registerCreateFilledRegionsTool,
   registerCreateGridTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
@@ -113,6 +125,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateSheetsTool,
   registerCreateStructuralFramingSystemTool,
   registerCreateSurfaceBasedElementTool,
+  registerCreateTextNotesTool,
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
@@ -124,6 +137,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSetViewPropertiesTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
+  registerTagElementsTool,
   registerTransformElementsTool,
 ]);
 

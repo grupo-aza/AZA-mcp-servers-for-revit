@@ -222,6 +222,31 @@
       "commandName": "join_elements",
       "description": "Unir e desunir a geometria de elementos",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "list_annotation_types",
+      "description": "Listar tipos de texto, linhas, hachuras, etiquetas e cotas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "tag_elements",
+      "description": "Colocar etiquetas em elementos de qualquer categoria",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_text_notes",
+      "description": "Escrever textos em vistas e pranchas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_detail_lines",
+      "description": "Desenhar linhas de detalhe",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_filled_regions",
+      "description": "Desenhar regiões preenchidas (hachuras)",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }
