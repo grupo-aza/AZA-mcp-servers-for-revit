@@ -108,6 +108,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `create_room` | Create and place rooms at specified locations |
 | `create_dimensions` | Create dimension annotations in the current view |
 | `dimension_grids` | Add overall and bay-by-bay grid dimensions to the active plan view at chosen sides |
+| `dimension_rooms` | Dimension the clear width and length inside rooms |
 | `create_structural_framing_system` | Create a structural beam framing system |
 | `delete_element` | Delete elements by ID |
 | `operate_element` | Operate on elements (select, setColor, hide, etc.) |
@@ -130,6 +131,7 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `join_elements` | Join or unjoin geometry, or set which element cuts the other |
 | `list_annotation_types` | List text types, line styles, filled regions, tags and dimension types |
 | `tag_elements` | Tag elements of any category in a view |
+| `find_overlapping_annotations` | Find tags, texts, dimension values and views on sheets that cover each other |
 | `create_text_notes` | Write text notes in a view or sheet |
 | `create_detail_lines` | Draw detail lines in a view |
 | `create_filled_regions` | Draw filled regions in a view |

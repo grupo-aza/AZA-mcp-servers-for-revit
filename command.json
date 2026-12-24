@@ -129,6 +129,11 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "dimension_rooms",
+      "description": "Cotar ambientes",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "get_api_help",
       "description": "Consultar a API do Revit antes de escrever código",
       "assemblyPath": "RevitMCPCommandSet.dll"
@@ -266,6 +271,11 @@
     {
       "commandName": "tag_elements",
       "description": "Colocar etiquetas em elementos de qualquer categoria",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "find_overlapping_annotations",
+      "description": "Achar textos e tags sobrepostos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
