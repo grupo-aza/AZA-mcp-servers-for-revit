@@ -55,6 +55,23 @@ public class PipeCommandsTests : RevitApiTest
     }
 
     [Test]
+    public async Task CheckPipeNetwork_KnowsTheWayToTheOutlet()
+    {
+        // Falls all the way to (0, 30000), where the drop is.
+        PipeRun run = PipeRun.Create(_doc, (0, 30000, 1000), (0, 30000, 2000), (3000, 30000, 2100), (3000, 33000, 2200));
+
+        JToken right = Check(run, run.Ids[0])["flow"]!;
+        JToken wrong = Check(run, run.Ids[2])["flow"]!;
+        JToken other = Check(run, PipeRun.Create(_doc, (9000, 30000, 1000), (9000, 33000, 1100), (12000, 33000, 1200)).Ids[0])["flow"]!;
+
+        await Assert.That(right["againstFlow"]!["count"]!.Value<int>()).IsEqualTo(0);
+        await Assert.That(right["notConnectedToOutlet"]!["count"]!.Value<int>()).IsEqualTo(0);
+        await Assert.That(wrong["againstFlow"]!["count"]!.Value<int>()).IsEqualTo(3);
+        await Assert.That(other["notConnectedToOutlet"]!["count"]!.Value<int>()).IsEqualTo(3);
+        await Assert.That(Check(run)["flow"]!.Value<string>()).StartsWith("Not checked");
+    }
+
+    [Test]
     public async Task NumberStacks_GivesOneNameToEachStack()
     {
         PipeRun left = PipeRun.Create(_doc, (0, 20000, 0), (0, 20000, 3000));
@@ -72,6 +89,6 @@ public class PipeCommandsTests : RevitApiTest
         await Assert.That(names.All(n => n.StartsWith("TQ-"))).IsTrue();
     }
 
-    private static JObject Check(PipeRun run) =>
-        CommandRunner.Run<CheckPipeNetworkCommand>(_doc, new { elementIds = run.Ids, minSlopes = TwoPercent });
+    private static JObject Check(PipeRun run, params long[] outletIds) =>
+        CommandRunner.Run<CheckPipeNetworkCommand>(_doc, new { elementIds = run.Ids, minSlopes = TwoPercent, outletIds });
 }

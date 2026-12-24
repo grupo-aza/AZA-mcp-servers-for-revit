@@ -58,5 +58,13 @@ namespace RevitMCPCommandSet.Services.Mep
             return new FilteredElementCollector(doc).OfClass(typeof(Pipe)).Cast<Pipe>().Where(p =>
                 ids.Contains((p.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM)?.AsElementId() ?? ElementId.InvalidElementId).GetValue()));
         }
+
+        /// <summary>What a connector is physically joined to, on other elements.</summary>
+        public static IEnumerable<Connector> MatesOf(Connector connector) =>
+            connector.ConnectorType == ConnectorType.Logical || !connector.IsConnected
+                ? Enumerable.Empty<Connector>()
+                : connector.AllRefs.Cast<Connector>().Where(c =>
+                    c.ConnectorType != ConnectorType.Logical && c.Owner.Id.GetValue() != connector.Owner.Id.GetValue()
+                    && (c.Owner is MEPCurve || c.Owner is FamilyInstance));
     }
 }
