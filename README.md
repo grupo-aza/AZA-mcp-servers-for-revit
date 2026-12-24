@@ -206,6 +206,8 @@ dotnet test -c Debug.R25 -r win-x64 tests/commandset
 
 > **Note:** The `-r win-x64` flag is required on ARM64 machines because the Revit API assemblies are x64-only.
 
+> **Note:** The tests run on the newest .NET installed, because they load Revit's own assemblies and a Revit update can move them to a newer .NET: Revit 2025.5 runs on .NET 10. If every test fails with `Could not load file or assembly 'System.Runtime, Version=...'`, install the .NET SDK of that version.
+
 Alternatively, you can use `dotnet run`:
 
 ```bash
