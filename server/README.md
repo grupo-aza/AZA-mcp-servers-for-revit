@@ -9,10 +9,21 @@ This package is the MCP server component of [mcp-servers-for-revit](https://gith
 
 ## Setup
 
+Build the server from this repository (Node.js 20+). The `mcp-server-for-revit` package on npm comes from the upstream project, and its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
+
+```bash
+git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
+cd AZA-mcp-servers-for-revit/server
+npm ci
+npm run build
+```
+
+In the examples below, replace `C:\path\to` with the folder where you cloned the repository.
+
 **Claude Code**
 
 ```bash
-claude mcp add mcp-server-for-revit -- npx -y mcp-server-for-revit
+claude mcp add mcp-server-for-revit -- node "C:\path\to\AZA-mcp-servers-for-revit\server\build\index.js"
 ```
 
 **Claude Desktop**
@@ -23,8 +34,8 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 {
     "mcpServers": {
         "mcp-server-for-revit": {
-            "command": "npx",
-            "args": ["-y", "mcp-server-for-revit"]
+            "command": "node",
+            "args": ["C:\\path\\to\\AZA-mcp-servers-for-revit\\server\\build\\index.js"]
         }
     }
 }

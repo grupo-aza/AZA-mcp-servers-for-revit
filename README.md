@@ -29,10 +29,13 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
 
 ## Requirements
 
-- **Node.js 18+** (for the MCP server)
+- **Node.js 20+** (for the MCP server)
 - **Autodesk Revit 2020 - 2026** (any supported version)
 
 ## Quick Start (Using a Release)
+
+> [!IMPORTANT]
+> The ZIPs linked below are upstream releases and don't include this fork's changes. To use this fork, build the plugin from source (see [Development](#development)) and copy the contents of `plugin/bin/AddIn <year> <config>/` in step 2.
 
 1. Download the ZIP for your Revit version from the [Releases](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit/releases) page (e.g., `mcp-servers-for-revit-v1.0.0-Revit2025.zip`)
 
@@ -63,14 +66,23 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into JSON-
 
 ## MCP Server Setup
 
-The MCP server is published as an npm package and can be run directly with `npx`.
+Build the server from this repository (Node.js 20+). The `mcp-server-for-revit` package on npm comes from the upstream project, and its 1.0.0 version is rejected by this plugin because it doesn't send the session token.
+
+```bash
+git clone https://github.com/grupo-aza/AZA-mcp-servers-for-revit.git
+cd AZA-mcp-servers-for-revit/server
+npm ci
+npm run build
+```
+
+In the examples below, replace `C:\path\to` with the folder where you cloned the repository.
 
 **Claude Code**
 
 Run this in a **terminal** (not inside Claude Code):
 
 ```bash
-claude mcp add mcp-server-for-revit -- cmd /c npx -y mcp-server-for-revit
+claude mcp add mcp-server-for-revit -- node "C:\path\to\AZA-mcp-servers-for-revit\server\build\index.js"
 ```
 
 **Claude Desktop**
@@ -81,8 +93,8 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 {
     "mcpServers": {
         "mcp-server-for-revit": {
-            "command": "cmd",
-            "args": ["/c", "npx", "-y", "mcp-server-for-revit"]
+            "command": "node",
+            "args": ["C:\\path\\to\\AZA-mcp-servers-for-revit\\server\\build\\index.js"]
         }
     }
 }

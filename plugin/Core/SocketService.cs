@@ -234,7 +234,8 @@ namespace revit_mcp_plugin.Core
 
                     foreach (string message in messages)
                     {
-                        System.Diagnostics.Trace.WriteLine($"收到消息: {message}\nReceived message: {message}");
+                        // Log the size only: the message carries the session token.
+                        System.Diagnostics.Trace.WriteLine($"收到消息: {message.Length}\nReceived message: {message.Length} characters");
 
                         string response = ProcessJsonRPCRequest(message, out bool closeConnection);
 
@@ -279,7 +280,7 @@ namespace revit_mcp_plugin.Core
                         (requestObject["id"] as JValue)?.Value?.ToString(),
                         UnauthorizedErrorCode,
                         "Unauthorized: the request did not include this Revit session's token. " +
-                        "Update the MCP server to the latest mcp-server-for-revit release; it reads the token from " +
+                        "Rebuild the MCP server from the same version as this plugin (npm ci && npm run build in server/); it reads the token from " +
                         ConnectionInfoFile.FilePath + "."
                     );
                 }
