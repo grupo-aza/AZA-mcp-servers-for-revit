@@ -72,6 +72,7 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 | `create_structural_framing_system` | Create a structural beam framing system |
 | `delete_element` | Delete elements by ID |
 | `operate_element` | Operate on elements (select, setColor, hide, etc.) |
+| `set_element_parameters` | Write parameter values on elements or types and read them back |
 | `color_elements` | Color elements based on a parameter value |
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |

@@ -152,6 +152,11 @@
       "commandName": "undo_last_change",
       "description": "Desfazer a última alteração feita pelo AZAMCP",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_element_parameters",
+      "description": "Gravar parâmetros e conferir os valores gravados",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }
