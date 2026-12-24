@@ -4,6 +4,7 @@ import { registerAIElementFilterTool } from "./ai_element_filter.js";
 import { registerAnalyzeModelStatisticsTool } from "./analyze_model_statistics.js";
 import { registerAnswerRevitDialogTool } from "./answer_revit_dialog.js";
 import { registerChangeElementTypeTool } from "./change_element_type.js";
+import { registerCheckPipeNetworkTool } from "./check_pipe_network.js";
 import { registerChooseRevitTool } from "./choose_revit.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
@@ -38,12 +39,14 @@ import { registerGetRevitStatusTool } from "./get_revit_status.js";
 import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
 import { registerGetViewImageTool } from "./get_view_image.js";
+import { registerInsertOnPipesTool } from "./insert_on_pipes.js";
 import { registerJoinElementsTool } from "./join_elements.js";
 import { registerLinkFilesTool } from "./link_files.js";
 import { registerListAnnotationTypesTool } from "./list_annotation_types.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerListViewsTool } from "./list_views.js";
 import { registerLoadFamiliesTool } from "./load_families.js";
+import { registerNumberStacksTool } from "./number_stacks.js";
 import { registerOperateElementTool } from "./operate_element.js";
 import { registerPlaceViewsOnSheetTool } from "./place_views_on_sheet.js";
 import { registerQueryStoredDataTool } from "./query_stored_data.js";
@@ -52,6 +55,7 @@ import { registerSaveModelCopyTool } from "./save_model_copy.js";
 import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
+import { registerSetPipeSlopeTool } from "./set_pipe_slope.js";
 import { registerSetViewPropertiesTool } from "./set_view_properties.js";
 import { registerStoreProjectDataTool } from "./store_project_data.js";
 import { registerStoreRoomDataTool } from "./store_room_data.js";
@@ -68,6 +72,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerAnalyzeModelStatisticsTool,
   registerAnswerRevitDialogTool,
   registerChangeElementTypeTool,
+  registerCheckPipeNetworkTool,
   registerChooseRevitTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
@@ -102,12 +107,14 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetScheduleDataTool,
   registerGetSelectedElementsTool,
   registerGetViewImageTool,
+  registerInsertOnPipesTool,
   registerJoinElementsTool,
   registerLinkFilesTool,
   registerListAnnotationTypesTool,
   registerListSchedulesTool,
   registerListViewsTool,
   registerLoadFamiliesTool,
+  registerNumberStacksTool,
   registerOperateElementTool,
   registerPlaceViewsOnSheetTool,
   registerQueryStoredDataTool,
@@ -116,6 +123,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerSayHelloTool,
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
+  registerSetPipeSlopeTool,
   registerSetViewPropertiesTool,
   registerStoreProjectDataTool,
   registerStoreRoomDataTool,
@@ -147,13 +155,16 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerInsertOnPipesTool,
   registerJoinElementsTool,
   registerLinkFilesTool,
   registerLoadFamiliesTool,
+  registerNumberStacksTool,
   registerOperateElementTool,
   registerPlaceViewsOnSheetTool,
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
+  registerSetPipeSlopeTool,
   registerSetViewPropertiesTool,
   registerTagAllRoomsTool,
   registerTagAllWallsTool,
