@@ -102,9 +102,10 @@ namespace RevitMCPCommandSet.Commands.Files
         private static void RunIfcImporter(Document host, string ifc)
         {
             var options = new Dictionary<string, string> { ["Action"] = "Link", ["Intent"] = "Reference" };
+            Assembly assembly = IfcImporterAssembly();
+            Type type = assembly.GetType("Revit.IFC.Import.Importer", true);
             try
             {
-                Type type = IfcImporterAssembly().GetType("Revit.IFC.Import.Importer", true);
                 object importer = type.GetMethod("CreateImporter").Invoke(null, new object[] { host, ifc, options });
                 MethodInfo link = type.GetMethod("ReferenceIFC");
                 link.Invoke(importer, link.GetParameters().Length == 2 ? new object[] { host, ifc } : new object[] { host, ifc, options });
@@ -113,7 +114,33 @@ namespace RevitMCPCommandSet.Commands.Files
             {
                 throw new InvalidOperationException($"Revit couldn't convert '{ifc}': {ex.InnerException.Message}", ex.InnerException);
             }
+            finally
+            {
+                CloseIfcFile(assembly, type);
+            }
         }
+
+        /// <summary>
+        /// ReferenceIFC leaves this to its caller. With the file still open, Revit stops with a fatal error when the user
+        /// closes it, even hours later.
+        /// </summary>
+        private static void CloseIfcFile(Assembly assembly, Type importer)
+        {
+            PropertyInfo log = StaticProperty(importer, "TheLog");
+            PropertyInfo file = StaticProperty(assembly.GetType("Revit.IFC.Import.Data.IFCImportFile", true), "TheFile");
+            foreach (PropertyInfo property in new[] { log, file })
+            {
+                object open = property.GetValue(null);
+                open?.GetType().GetMethod("Close", Type.EmptyTypes).Invoke(open, null);
+            }
+
+            // Older versions have no hybrid import.
+            StaticProperty(importer, "TheHybridInfo")?.SetValue(null, null);
+            log.SetValue(null, null);
+        }
+
+        private static PropertyInfo StaticProperty(Type type, string name) =>
+            type.GetProperty(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
         private static Assembly IfcImporterAssembly()
         {
