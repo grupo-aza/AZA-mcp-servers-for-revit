@@ -104,6 +104,26 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "create_openings",
+      "description": "Criar aberturas e shafts",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_room_separators",
+      "description": "Criar linhas de separação de ambiente",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_room_floors",
+      "description": "Criar piso por ambiente",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_area_plans",
+      "description": "Criar plantas de áreas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "tag_rooms",
       "description": "Identificar todos os ambientes da vista atual",
       "assemblyPath": "RevitMCPCommandSet.dll"
@@ -256,6 +276,16 @@
     {
       "commandName": "change_element_type",
       "description": "Trocar o tipo de elementos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_type_layers",
+      "description": "Ler camadas de paredes e pisos",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_type_layers",
+      "description": "Definir camadas de paredes e pisos",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {

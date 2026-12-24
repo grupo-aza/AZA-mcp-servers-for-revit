@@ -9,6 +9,7 @@ import { registerCheckPipeNetworkTool } from "./check_pipe_network.js";
 import { registerChooseRevitTool } from "./choose_revit.js";
 import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
+import { registerCreateAreaPlansTool } from "./create_area_plans.js";
 import { registerCreateDetailLinesTool } from "./create_detail_lines.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
 import { registerCreateFamilyTool } from "./create_family.js";
@@ -17,9 +18,12 @@ import { registerCreateGridTool } from "./create_grid.js";
 import { registerCreateLegendTool } from "./create_legend.js";
 import { registerCreateLevelTool } from "./create_level.js";
 import { registerCreateLineBasedElementTool } from "./create_line_based_element.js";
+import { registerCreateOpeningsTool } from "./create_openings.js";
 import { registerCreatePipesAndConduitsTool } from "./create_pipes_and_conduits.js";
 import { registerCreatePointBasedElementTool } from "./create_point_based_element.js";
 import { registerCreateRoomTool } from "./create_room.js";
+import { registerCreateRoomFloorsTool } from "./create_room_floors.js";
+import { registerCreateRoomSeparatorsTool } from "./create_room_separators.js";
 import { registerCreateScheduleTool } from "./create_schedule.js";
 import { registerCreateSheetsTool } from "./create_sheets.js";
 import { registerCreateStructuralFramingSystemTool } from "./create_structural_framing_system.js";
@@ -47,6 +51,7 @@ import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js"
 import { registerGetRevitStatusTool } from "./get_revit_status.js";
 import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
+import { registerGetTypeLayersTool } from "./get_type_layers.js";
 import { registerGetViewImageTool } from "./get_view_image.js";
 import { registerInsertOnPipesTool } from "./insert_on_pipes.js";
 import { registerJoinElementsTool } from "./join_elements.js";
@@ -67,6 +72,7 @@ import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
 import { registerSetPipeSlopeTool } from "./set_pipe_slope.js";
 import { registerSetSheetCollectionsTool } from "./set_sheet_collections.js";
+import { registerSetTypeLayersTool } from "./set_type_layers.js";
 import { registerSetViewFiltersTool } from "./set_view_filters.js";
 import { registerSetViewPropertiesTool } from "./set_view_properties.js";
 import { registerSetViewTemplatesTool } from "./set_view_templates.js";
@@ -90,6 +96,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerChooseRevitTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
+  registerCreateAreaPlansTool,
   registerCreateDetailLinesTool,
   registerCreateDimensionsTool,
   registerCreateFamilyTool,
@@ -98,8 +105,11 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateLegendTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
+  registerCreateOpeningsTool,
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
+  registerCreateRoomFloorsTool,
+  registerCreateRoomSeparatorsTool,
   registerCreateRoomTool,
   registerCreateScheduleTool,
   registerCreateSheetsTool,
@@ -128,6 +138,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetRevitStatusTool,
   registerGetScheduleDataTool,
   registerGetSelectedElementsTool,
+  registerGetTypeLayersTool,
   registerGetViewImageTool,
   registerInsertOnPipesTool,
   registerJoinElementsTool,
@@ -148,6 +159,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
   registerSetSheetCollectionsTool,
+  registerSetTypeLayersTool,
   registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
   registerSetViewTemplatesTool,
@@ -166,6 +178,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerChangeElementTypeTool,
   registerColorElementsTool,
   registerConnectPipesAndConduitsTool,
+  registerCreateAreaPlansTool,
   registerCreateDetailLinesTool,
   registerCreateDimensionsTool,
   registerCreateFilledRegionsTool,
@@ -173,8 +186,11 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerCreateLegendTool,
   registerCreateLevelTool,
   registerCreateLineBasedElementTool,
+  registerCreateOpeningsTool,
   registerCreatePipesAndConduitsTool,
   registerCreatePointBasedElementTool,
+  registerCreateRoomFloorsTool,
+  registerCreateRoomSeparatorsTool,
   registerCreateRoomTool,
   registerCreateScheduleTool,
   registerCreateSheetsTool,
@@ -197,6 +213,7 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerSetElementParametersTool,
   registerSetPipeSlopeTool,
   registerSetSheetCollectionsTool,
+  registerSetTypeLayersTool,
   registerSetViewFiltersTool,
   registerSetViewPropertiesTool,
   registerSetViewTemplatesTool,

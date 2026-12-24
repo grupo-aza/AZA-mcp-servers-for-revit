@@ -106,6 +106,10 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `create_grid` | Create a grid system with smart spacing generation |
 | `create_level` | Create levels at specified elevations |
 | `create_room` | Create and place rooms at specified locations |
+| `create_openings` | Cut openings in walls, floors, roofs and ceilings, and shafts through several floors |
+| `create_room_separators` | Divide a space into rooms where there is no wall |
+| `create_room_floors` | Create a finish floor in each room, with a type chosen by the room's name |
+| `create_area_plans` | Create area plans with their boundaries, areas and tags |
 | `create_dimensions` | Create dimension annotations in the current view |
 | `dimension_grids` | Add overall and bay-by-bay grid dimensions to the active plan view at chosen sides |
 | `dimension_rooms` | Dimension the clear width and length inside rooms |
@@ -128,6 +132,8 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `align_views_on_sheets` | Put views at the same place on their sheets as a reference view |
 | `transform_elements` | Move, copy, rotate, mirror, pin or unpin elements |
 | `change_element_type` | Swap elements to another type |
+| `get_type_layers` | Read the layers of wall, floor, roof and ceiling types |
+| `set_type_layers` | Set the layers of a wall, floor, roof or ceiling type, on a copy unless asked |
 | `join_elements` | Join or unjoin geometry, or set which element cuts the other |
 | `list_annotation_types` | List text types, line styles, filled regions, tags and dimension types |
 | `tag_elements` | Tag elements of any category in a view |
