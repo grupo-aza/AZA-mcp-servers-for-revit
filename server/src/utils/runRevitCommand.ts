@@ -6,11 +6,11 @@ import { reportsFailure } from "./toolResults.js";
 export async function runRevitCommand(
   command: string,
   params: Record<string, unknown>,
-  options?: { skipQueue?: boolean; revit?: RevitConnection }
+  options?: { skipQueue?: boolean; revit?: RevitConnection; timeoutMinutes?: number }
 ) {
   try {
     const response = await withRevitConnection(
-      (revitClient) => revitClient.sendCommand(command, params),
+      (revitClient) => revitClient.sendCommand(command, params, options?.timeoutMinutes),
       options
     );
     return {

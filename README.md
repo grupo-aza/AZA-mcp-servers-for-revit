@@ -128,6 +128,14 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `create_text_notes` | Write text notes in a view or sheet |
 | `create_detail_lines` | Draw detail lines in a view |
 | `create_filled_regions` | Draw filled regions in a view |
+| `export_pdf` | Export sheets and views to PDF, together or one file each (Revit 2022+) |
+| `export_dwg` | Export sheets and views to DWG with the project's export setup |
+| `export_ifc` | Export the model, or what a view shows, to IFC |
+| `export_schedules` | Export schedules to CSV files for Excel |
+| `save_model` | Save the open model |
+| `save_model_copy` | Copy the model's file while the user stays in the original |
+| `load_families` | Load family files into the project |
+| `link_files` | Link Revit, IFC and DWG files |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |

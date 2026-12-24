@@ -24,7 +24,7 @@ namespace RevitMCPCommandSet.Services.DataExtraction
             List<ScheduleField> fields = ScheduleReader.VisibleFields(schedule);
 
             // A schedule nobody has open can hold rows from before the last model changes.
-            bool upToDate = TryRefresh(schedule);
+            bool upToDate = ScheduleReader.TryRefresh(schedule);
             TableSectionData body = schedule.GetTableData().GetSectionData(SectionType.Body);
             int totalRows = body.NumberOfRows;
             int endRow = Math.Min(StartRow + MaxRows, totalRows);
@@ -80,18 +80,6 @@ namespace RevitMCPCommandSet.Services.DataExtraction
             return all.FirstOrDefault(s => string.Equals(s.Name, ScheduleName.Trim(), StringComparison.CurrentCultureIgnoreCase))
                 ?? throw new ArgumentException(
                     $"No schedule is named '{ScheduleName}'. This model has: {string.Join(", ", all.Take(40).Select(s => $"'{s.Name}'"))}");
-        }
-
-        private static bool TryRefresh(ViewSchedule schedule)
-        {
-            try
-            {
-                return schedule.RefreshData();
-            }
-            catch (Autodesk.Revit.Exceptions.InvalidOperationException)
-            {
-                return false;
-            }
         }
 
         public bool WaitForCompletion(int timeoutMilliseconds = 10000) => throw new NotSupportedException();
