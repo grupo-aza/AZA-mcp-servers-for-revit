@@ -142,6 +142,11 @@
       "commandName": "get_schedule_data",
       "description": "Ler as linhas de uma tabela",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_revit_status",
+      "description": "Dizer qual janela ou comando está travando o Revit",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

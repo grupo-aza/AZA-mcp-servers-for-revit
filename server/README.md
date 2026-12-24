@@ -79,6 +79,7 @@ Data saved with `store_project_data` and `store_room_data` stays in `%LOCALAPPDA
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |
 | `get_api_help` | Look up types and members in the running Revit version's API |
+| `get_revit_status` | Say which dialog or command is keeping Revit from answering |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |
 | `query_stored_data` | Query stored project and room data |

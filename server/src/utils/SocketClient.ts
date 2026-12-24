@@ -173,7 +173,11 @@ export class RevitClientConnection {
         // 设置超时
         const timer = setTimeout(() => {
           if (this.pendingRequests.delete(requestId)) {
-            reject(new Error(`Command timed out after 2 minutes: ${command}`));
+            reject(
+              new Error(
+                `Command timed out after 2 minutes: ${command}. Revit may still be running it, so don't repeat it yet: call get_revit_status to see whether it is running or a dialog is open.`
+              )
+            );
           }
         }, 120000); // 2分钟超时
 

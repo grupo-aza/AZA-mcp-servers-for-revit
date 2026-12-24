@@ -11,8 +11,14 @@ let connectionMutex: Promise<void> = Promise.resolve();
  * @returns 操作的结果
  */
 export async function withRevitConnection<T>(
-  operation: (client: RevitClientConnection) => Promise<T>
+  operation: (client: RevitClientConnection) => Promise<T>,
+  { skipQueue = false } = {}
 ): Promise<T> {
+  // For requests that must answer while an earlier one is still stuck in Revit.
+  if (skipQueue) {
+    return connectAndRun(operation);
+  }
+
   // Wait for any pending connection to complete before starting a new one
   const previousMutex = connectionMutex;
   let releaseMutex: () => void;
@@ -21,6 +27,17 @@ export async function withRevitConnection<T>(
   });
   await previousMutex;
 
+  try {
+    return await connectAndRun(operation);
+  } finally {
+    // Release the mutex so the next request can proceed
+    releaseMutex!();
+  }
+}
+
+async function connectAndRun<T>(
+  operation: (client: RevitClientConnection) => Promise<T>
+): Promise<T> {
   // Read on every call: the plugin issues a new token each time its listener starts.
   const { port, token } = readConnectionInfo();
 
@@ -65,7 +82,5 @@ export async function withRevitConnection<T>(
   } finally {
     // 断开连接
     revitClient.disconnect();
-    // Release the mutex so the next request can proceed
-    releaseMutex!();
   }
 }
