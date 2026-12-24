@@ -10,6 +10,7 @@ import { registerColorElementsTool } from "./color_elements.js";
 import { registerConnectPipesAndConduitsTool } from "./connect_pipes_and_conduits.js";
 import { registerCreateDetailLinesTool } from "./create_detail_lines.js";
 import { registerCreateDimensionsTool } from "./create_dimensions.js";
+import { registerCreateFamilyTool } from "./create_family.js";
 import { registerCreateFilledRegionsTool } from "./create_filled_regions.js";
 import { registerCreateGridTool } from "./create_grid.js";
 import { registerCreateLevelTool } from "./create_level.js";
@@ -24,6 +25,7 @@ import { registerCreateTextNotesTool } from "./create_text_notes.js";
 import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
+import { registerEditFamilyTool } from "./edit_family.js";
 import { registerExportDwgTool } from "./export_dwg.js";
 import { registerExportIfcTool } from "./export_ifc.js";
 import { registerExportPdfTool } from "./export_pdf.js";
@@ -34,6 +36,7 @@ import { registerGetAvailableFamilyTypesTool } from "./get_available_family_type
 import { registerGetConnectorsTool } from "./get_connectors.js";
 import { registerGetCurrentViewElementsTool } from "./get_current_view_elements.js";
 import { registerGetCurrentViewInfoTool } from "./get_current_view_info.js";
+import { registerGetFamilyDefinitionTool } from "./get_family_definition.js";
 import { registerGetMaterialQuantitiesTool } from "./get_material_quantities.js";
 import { registerGetRevitStatusTool } from "./get_revit_status.js";
 import { registerGetScheduleDataTool } from "./get_schedule_data.js";
@@ -43,6 +46,7 @@ import { registerInsertOnPipesTool } from "./insert_on_pipes.js";
 import { registerJoinElementsTool } from "./join_elements.js";
 import { registerLinkFilesTool } from "./link_files.js";
 import { registerListAnnotationTypesTool } from "./list_annotation_types.js";
+import { registerListFamilyTemplatesTool } from "./list_family_templates.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerListViewsTool } from "./list_views.js";
 import { registerLoadFamiliesTool } from "./load_families.js";
@@ -78,6 +82,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerConnectPipesAndConduitsTool,
   registerCreateDetailLinesTool,
   registerCreateDimensionsTool,
+  registerCreateFamilyTool,
   registerCreateFilledRegionsTool,
   registerCreateGridTool,
   registerCreateLevelTool,
@@ -92,6 +97,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerEditFamilyTool,
   registerExportDwgTool,
   registerExportIfcTool,
   registerExportPdfTool,
@@ -102,6 +108,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetConnectorsTool,
   registerGetCurrentViewElementsTool,
   registerGetCurrentViewInfoTool,
+  registerGetFamilyDefinitionTool,
   registerGetMaterialQuantitiesTool,
   registerGetRevitStatusTool,
   registerGetScheduleDataTool,
@@ -111,6 +118,7 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerJoinElementsTool,
   registerLinkFilesTool,
   registerListAnnotationTypesTool,
+  registerListFamilyTemplatesTool,
   registerListSchedulesTool,
   registerListViewsTool,
   registerLoadFamiliesTool,

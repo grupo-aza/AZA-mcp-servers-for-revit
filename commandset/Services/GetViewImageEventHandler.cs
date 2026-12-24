@@ -1,4 +1,3 @@
-using System.IO;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using RevitMCPCommandSet.Utils;
@@ -9,9 +8,6 @@ namespace RevitMCPCommandSet.Services
     /// <summary>Exports a view as a PNG, or a temporary 3D view cut around some elements.</summary>
     public class GetViewImageEventHandler : IExternalEventHandler, IWaitableExternalEventHandler
     {
-        /// <summary>AI clients reject images of around 5 MB once encoded as text.</summary>
-        private const int MaxBytes = 3500000;
-
         private const double MarginFeet = 500 / 304.8;
 
         public long? ViewId { get; set; }
@@ -165,82 +161,15 @@ namespace RevitMCPCommandSet.Services
                 throw new InvalidOperationException($"Revit can't export '{view.Name}' ({view.ViewType}) as an image. For schedules, use get_schedule_data.");
             }
 
-            int pixels = Pixels;
-            FitDirectionType direction = FitDirectionType.Horizontal;
-            while (true)
+            ViewImage image = ViewImage.Export(doc, view, Pixels, OnlyVisibleArea);
+            return new
             {
-                byte[] image = ExportOnce(doc, view, pixels, direction);
-                (int width, int height) = PngInfo.ReadSize(image);
-
-                // Revit fits one direction only, so a tall view comes out much larger than asked.
-                if (direction == FitDirectionType.Horizontal && height > width && height > pixels)
-                {
-                    direction = FitDirectionType.Vertical;
-                    continue;
-                }
-
-                if (image.Length > MaxBytes && pixels > 512)
-                {
-                    pixels = pixels * 2 / 3;
-                    continue;
-                }
-
-                return new
-                {
-                    view = new { id = ElementIds.Count > 0 ? (long?)null : view.Id.GetValue(), name = view.Name, type = view.ViewType.ToString() },
-                    note,
-                    width,
-                    height,
-                    image = Convert.ToBase64String(image)
-                };
-            }
-        }
-
-        private byte[] ExportOnce(Document doc, View view, int pixels, FitDirectionType direction)
-        {
-            // Revit adds the view's name to the file name it is given, so export alone into an empty folder.
-            string folder = Path.Combine(Path.GetTempPath(), "AZAMCP-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(folder);
-            try
-            {
-                var options = new ImageExportOptions
-                {
-                    FilePath = Path.Combine(folder, "view"),
-                    ExportRange = OnlyVisibleArea ? ExportRange.VisibleRegionOfCurrentView : ExportRange.SetOfViews,
-                    HLRandWFViewsFileType = ImageFileType.PNG,
-                    ShadowViewsFileType = ImageFileType.PNG,
-                    ImageResolution = ImageResolution.DPI_150,
-                    ZoomType = ZoomFitType.FitToPage,
-                    FitDirection = direction,
-                    PixelSize = pixels
-                };
-                if (!OnlyVisibleArea)
-                {
-                    options.SetViewsAndSheets(new List<ElementId> { view.Id });
-                }
-
-                doc.ExportImage(options);
-                string file = Directory.GetFiles(folder, "*.png", SearchOption.AllDirectories).FirstOrDefault()
-                    ?? throw new InvalidOperationException($"Revit reported no error but exported no image of '{view.Name}'.");
-                return File.ReadAllBytes(file);
-            }
-            finally
-            {
-                TryDelete(folder);
-            }
-        }
-
-        private static void TryDelete(string folder)
-        {
-            try
-            {
-                Directory.Delete(folder, true);
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                // An antivirus can hold the new file for a moment; Windows clears the temp folder later.
-                System.Diagnostics.Trace.WriteLine($"AZAMCP left {folder} behind: {ex.Message}");
-            }
+                view = new { id = ElementIds.Count > 0 ? (long?)null : view.Id.GetValue(), name = view.Name, type = view.ViewType.ToString() },
+                note,
+                width = image.Width,
+                height = image.Height,
+                image = image.Base64
+            };
         }
 
         public bool WaitForCompletion(int timeoutMilliseconds = 10000) => throw new NotSupportedException();

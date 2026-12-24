@@ -74,7 +74,7 @@ namespace RevitMCPCommandSet.Utils
             if (taken.Count > 0)
             {
                 throw new InvalidOperationException(
-                    $"These files already exist in {Target}, so nothing was exported: {string.Join(", ", taken.Take(20))}" +
+                    $"These files already exist in {Target}, so nothing was saved: {string.Join(", ", taken.Take(20))}" +
                     $"{(taken.Count > 20 ? $" and {taken.Count - 20} more" : "")}. Use overwrite only if the user agrees, or another folder.");
             }
         }

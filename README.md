@@ -140,6 +140,10 @@ The MCP server therefore has to run on the same machine, as the same Windows use
 | `set_pipe_slope` | Slope a run of connected pipes, keeping its outlet in place |
 | `insert_on_pipes` | Insert valves and other accessories in the middle of pipes |
 | `number_stacks` | Name vertical pipe stacks across all floors |
+| `list_family_templates` | List the family templates installed with Revit |
+| `get_family_definition` | See the parameters, types, planes, forms and connectors of a family, template or .rfa file |
+| `create_family` | Create a parametric family, 3D or 2D, with types and pipe connectors; saves the .rfa and loads it |
+| `edit_family` | Change a copy of a family, or the family itself when asked |
 | `export_room_data` | Export all room data from the project |
 | `list_schedules` | List the model's schedules and their columns |
 | `get_schedule_data` | Read a schedule's rows as Revit displays them |

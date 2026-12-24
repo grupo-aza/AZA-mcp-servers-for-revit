@@ -39,12 +39,15 @@ namespace RevitMCPCommandSet.Commands
             {
                 var handler = (WorkHandler)Handler;
                 handler.Name = CommandName;
-                handler.Work = app => Run(
-                    app, app.ActiveUIDocument?.Document ?? throw new InvalidOperationException("No model is open in Revit."), request);
+                handler.Work = app => ToJson(Run(
+                    app, app.ActiveUIDocument?.Document ?? throw new InvalidOperationException("No model is open in Revit."), request));
                 RaiseAndWaitForCompletion(30000);
-                return handler.Result == null ? null : JToken.FromObject(handler.Result, CamelCaseNames);
+                return handler.Result;
             }
         }
+
+        /// <summary>Results may still read the model while they are listed, so do it on Revit's thread, with the model open.</summary>
+        protected static JToken ToJson(object result) => result == null ? null : JToken.FromObject(result, CamelCaseNames);
 
         /// <summary>Failures and rolled back commits are reported by <see cref="CommandGuard"/>.</summary>
         protected static void Change(Document doc, string name, Action work)
