@@ -242,46 +242,47 @@ dotnet run -c Debug.R26
 
 | Directory | Purpose |
 |-----------|---------|
-| `tests/commandset/AssemblyInfo.cs` | Global `[assembly: TestExecutor<RevitThreadExecutor>]` registration |
-| `tests/commandset/Architecture/` | Tests for level and room creation commands |
-| `tests/commandset/DataExtraction/` | Tests for model statistics, room data export, and material quantities |
-| `tests/commandset/ColorSplashTests.cs` | Tests for color override functionality |
-| `tests/commandset/TagRoomsTests.cs` | Tests for room tagging functionality |
+| `tests/commandset/CommandRunner.cs` | Runs a command on a model, from the JSON the server sends to the JSON it gets back |
+| `tests/commandset/TestModels.cs`, `House.cs`, `Mep/PipeRun.cs` | Models and things in them for the tests to work on |
+| `tests/commandset/Annotation/` | Room dimensions and overlapping annotations |
+| `tests/commandset/Architecture/` | Levels, rooms, openings, type layers, floors, area plans, stairs and railings |
+| `tests/commandset/DataExtraction/` | Model statistics, room data export and material quantities |
+| `tests/commandset/Families/` | Creating and editing families |
+| `tests/commandset/Mep/` | Pipe slopes, network checks and stack numbering |
+| `tests/commandset/Schedules/` | Creating and editing schedules |
+| `tests/commandset/Views/` | Views, sheets, legends, filters and view templates |
+| `tests/revit-ui-stub/` | Stands in for `RevitAPIUI.dll`, which only loads with Revit's window |
 
 ### Writing New Tests
 
-Test classes inherit from `RevitApiTest` and use TUnit's async assertion API:
+Run the command itself, on a model of its own, and check the model or the answer:
 
 ```csharp
-public class MyTests : RevitApiTest
+public class MyCommandTests : RevitApiTest
 {
     private static Document _doc;
 
     [Before(HookType.Class)]
     [HookExecutor<RevitThreadExecutor>]
-    public static void Setup()
-    {
-        _doc = Application.NewProjectDocument(UnitSystem.Imperial);
-    }
+    public static void Setup() => _doc = TestModels.Architecture(Application);
 
     [After(HookType.Class)]
     [HookExecutor<RevitThreadExecutor>]
-    public static void Cleanup()
-    {
-        _doc?.Close(false);
-    }
+    public static void Cleanup() => _doc?.Close(false);
 
     [Test]
-    public async Task MyTest_Condition_ExpectedResult()
+    public async Task ListViews_ReturnsTheModelsViews()
     {
-        var elements = new FilteredElementCollector(_doc)
-            .WhereElementIsNotElementType()
-            .ToElements();
+        JObject result = CommandRunner.Run<ListViewsCommand>(_doc, new { });
 
-        await Assert.That(elements.Count).IsGreaterThan(0);
+        await Assert.That(result["views"]!.Count()).IsGreaterThan(0);
     }
 }
 ```
+
+`CommandRunner.Refusal` returns the message of a request the command should refuse. `TestModels.Change` changes the model to prepare a test. Keep Revit types out of `[Arguments]`: they load the Revit API before Revit starts, and every test fails with `Attempted to write protected memory`.
+
+This works for commands that derive from `ModelCommand`. The older ones, with an event handler each, still need Revit's window, so they can only be tried from an AI client. What doesn't need Revit at all belongs in `commandset/Utils`, with a test in `tests/unit`.
 
 ## Development
 
