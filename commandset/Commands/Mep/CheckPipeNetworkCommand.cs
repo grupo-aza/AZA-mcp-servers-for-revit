@@ -71,8 +71,9 @@ namespace RevitMCPCommandSet.Commands.Mep
                 }
             }
 
+            // An outlet's open end is where the water should leave.
             List<object> openEnds = network.Values
-                .Where(e => e is Pipe || PipeLinks.IsPart(e))
+                .Where(e => (e is Pipe || PipeLinks.IsPart(e)) && request.OutletIds?.Contains(e.Id.GetValue()) != true)
                 .SelectMany(e => PipeLinks.EndsOf(e).Where(c => !c.IsConnected))
                 .Select(c => (object)new { elementId = c.Owner.Id.GetValue(), category = c.Owner.Category?.Name, point = PointMm.From(c.Origin) })
                 .ToList();

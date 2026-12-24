@@ -60,11 +60,13 @@ public class PipeCommandsTests : RevitApiTest
         // Falls all the way to (0, 30000), where the drop is.
         PipeRun run = PipeRun.Create(_doc, (0, 30000, 1000), (0, 30000, 2000), (3000, 30000, 2100), (3000, 33000, 2200));
 
-        JToken right = Check(run, run.Ids[0])["flow"]!;
+        JObject checkedRight = Check(run, run.Ids[0]);
+        JToken right = checkedRight["flow"]!;
         JToken wrong = Check(run, run.Ids[2])["flow"]!;
         JToken other = Check(run, PipeRun.Create(_doc, (9000, 30000, 1000), (9000, 33000, 1100), (12000, 33000, 1200)).Ids[0])["flow"]!;
 
         await Assert.That(right["againstFlow"]!["count"]!.Value<int>()).IsEqualTo(0);
+        await Assert.That(checkedRight["openEnds"]!["count"]!.Value<int>()).IsEqualTo(1);
         await Assert.That(right["notConnectedToOutlet"]!["count"]!.Value<int>()).IsEqualTo(0);
         await Assert.That(wrong["againstFlow"]!["count"]!.Value<int>()).IsEqualTo(3);
         await Assert.That(other["notConnectedToOutlet"]!["count"]!.Value<int>()).IsEqualTo(3);

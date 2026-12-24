@@ -5,7 +5,7 @@ import { runRevitCommand } from "../utils/runRevitCommand.js";
 export function registerCheckPipeNetworkTool(server: McpServer) {
   server.tool(
     "check_pipe_network",
-    "Check a drainage network without changing it: horizontal pipes flat or below the minimum slope, low points where water would stay, and open ends. Give systemTypes for every pipe of those systems, or elementIds for the networks connected to them. With outletIds, it also finds the pipes that fall away from the outlet and those with no way to it; without them, it only knows that a pipe is sloped, not whether it goes the right way.",
+    "Check a drainage network without changing it: horizontal pipes flat or below the minimum slope, low points where water would stay, and open ends other than the outlets. Give systemTypes for every pipe of those systems, or elementIds for the networks connected to them. With outletIds, it also finds the pipes that fall away from the outlet and those with no way to it; without them, it only knows that a pipe is sloped, not whether it goes the right way.",
     {
       systemTypes: z.array(z.string()).min(1).max(20).optional().describe("Names or ids of piping system types; a wrong name lists the ones in the model"),
       elementIds: z.array(z.number().int()).min(1).max(100).optional().describe("Pipes or fittings; everything connected to them is checked, up to fixtures and equipment"),
