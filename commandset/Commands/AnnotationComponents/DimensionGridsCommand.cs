@@ -1,7 +1,6 @@
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPCommandSet.Services.AnnotationComponents;
-using RevitMCPSDK.API.Base;
 
 namespace RevitMCPCommandSet.Commands.AnnotationComponents;
 
@@ -9,7 +8,7 @@ namespace RevitMCPCommandSet.Commands.AnnotationComponents;
 ///     Adds overall and bay-by-bay (sub) dimension strings to the grids in the active plan view,
 ///     at the screen sides the caller chooses.
 /// </summary>
-public class DimensionGridsCommand : ExternalEventCommandBase
+public class DimensionGridsCommand : RevitCommandBase
 {
     public DimensionGridsCommand(UIApplication uiApp)
         : base(new DimensionGridsEventHandler(), uiApp)
