@@ -96,7 +96,8 @@ A pessoa também pode remover sem IA: Configurações do Windows > Aplicativos >
 - Antes de uma alteração grande, use `dryRun`: o Revit faz a alteração, conta o que mudaria e volta atrás. `undo_last_change` desfaz a última.
 - Depois de criar algo, olhe o resultado com `get_view_image`, passando os ids criados em `elementIds`.
 - Antes de levar um tubo ou eletroduto a um aparelho, use `get_connectors` para saber onde ele se liga.
-- Se um comando demorar ou não responder, `get_revit_status` diz qual janela está travando o Revit.
+- Se um comando demorar ou der erro no Revit, não tome conta da tela da pessoa: `get_revit_status` mostra a janela que está travando o Revit, com texto, botões e imagem, e `answer_revit_dialog` clica em um botão. Escolha o que preserva o trabalho da pessoa e conte o que clicou.
+- Erros e avisos que um comando provoca voltam na resposta, em `revitMessages`.
 
 ## Desenvolvimento
 

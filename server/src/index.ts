@@ -28,7 +28,9 @@ async function main() {
 /** Lets an installer, or the AI that ran it, test the way to Revit before any MCP client is set up. */
 async function check() {
   const result = await runRevitCommand("get_revit_status", {}, { skipQueue: true });
-  console.log(result.content[0].text);
+  const text = result.content[0].text;
+  // A picture of the dialog that blocks Revit is of no use in a terminal.
+  console.log(result.isError ? text : JSON.stringify({ ...JSON.parse(text), image: undefined }, null, 2));
   console.log(result.isError ? "AZAMCP is not connected to Revit." : "AZAMCP is connected to Revit.");
   process.exit(result.isError ? 1 : 0);
 }

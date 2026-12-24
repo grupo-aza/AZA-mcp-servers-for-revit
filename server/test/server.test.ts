@@ -48,6 +48,12 @@ function reply(request: any) {
   if (request.method === "dimension_grids") {
     return { result: { Success: false, Message: "The active view is not a plan" } };
   }
+  if (request.method === "get_revit_status") {
+    return { result: { state: "waiting_for_dialog", openDialog: { title: "Revit", buttons: ["OK"] }, image: "iVBORw0KGgo=" } };
+  }
+  if (request.method === "send_code_to_revit" && request.params.transactionMode === "none") {
+    return { result: { success: true, revitMessages: { warnings: [], errors: ["Can't keep elements joined."], dialogs: [] } } };
+  }
   return { result: { text: LARGE_TEXT } };
 }
 
@@ -190,6 +196,19 @@ test("returns a view as an image, not as text", async () => {
   expect(result.content[0]).toEqual({ type: "image", data: "iVBORw0KGgo=", mimeType: "image/png" });
   expect(result.content[1].text).toContain("Térreo");
   expect(result.content[1].text).not.toContain("iVBORw0KGgo=");
+});
+
+test("shows the dialog that blocks Revit as text and an image", async () => {
+  const result: any = await client.callTool({ name: "get_revit_status", arguments: {} });
+  expect(result.content[0].text).toContain("waiting_for_dialog");
+  expect(result.content[0].text).not.toContain("iVBORw0KGgo=");
+  expect(result.content[1]).toEqual({ type: "image", data: "iVBORw0KGgo=", mimeType: "image/png" });
+});
+
+test("reports code whose transaction Revit rolled back as an error", async () => {
+  const { isError, text } = await call("send_code_to_revit", { code: "return null;", transactionMode: "none" });
+  expect(isError).toBe(true);
+  expect(text).toContain("Can't keep elements joined.");
 });
 
 test("stores and updates projects and rooms in the user's app data", async () => {

@@ -12,6 +12,8 @@ namespace RevitMCPCommandSet.Commands.Test
 
         public override string CommandName => "say_hello";
 
+        protected override bool AnswersDialogs => false;
+
         public SayHelloCommand(UIApplication uiApp)
             : base(new SayHelloEventHandler(), uiApp)
         {
