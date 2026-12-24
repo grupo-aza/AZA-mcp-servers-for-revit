@@ -48,7 +48,7 @@
                     <ItemsControl x:Name="CommandList" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding Enabled}" Style="{DynamicResource AzaCheckRow}"
+                                <CheckBox IsChecked="{Binding Enabled}" Style="{DynamicResource AzaSwitchRow}"
                                           AutomationProperties.Name="{Binding Description}"
                                           Checked="Command_Changed" Unchecked="Command_Changed">
                                     <StackPanel>

@@ -132,8 +132,8 @@
         </Setter>
     </Style>
 
-    <!-- A whole row is the click target; checked means inverted. -->
-    <Style x:Key="AzaCheckRow" TargetType="CheckBox">
+    <!-- On/off setting: text on the left, switch on the right. The knob's side shows the state, not only the color. -->
+    <Style x:Key="AzaSwitchRow" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource AzaTextBrush}"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -144,23 +144,22 @@
                             BorderBrush="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" BorderThickness="1" VerticalAlignment="Center"
-                                    BorderBrush="{DynamicResource AzaTextSecondaryBrush}" Background="Transparent">
-                                <Path x:Name="Mark" Data="M3,7 L5.5,9.5 L10.5,4" Visibility="Collapsed"
-                                      Stroke="{DynamicResource AzaTextOnAccentBrush}" StrokeThickness="1.5"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                            <Border x:Name="Track" Grid.Column="1" Width="36" Height="20" Margin="16,0,0,0" CornerRadius="10"
+                                    VerticalAlignment="Center" Background="{DynamicResource AzaSwitchOffBrush}">
+                                <Ellipse x:Name="Knob" Width="16" Height="16" Margin="2" HorizontalAlignment="Left"
+                                         Fill="{DynamicResource AzaSwitchKnobBrush}"/>
                             </Border>
-                            <ContentPresenter Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AzaPrimaryBrush}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AzaPrimaryBrush}"/>
-                            <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AzaPrimaryBrush}"/>
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AzaTextOnAccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource AzaGhostHoverBrush}"/>

@@ -36,10 +36,10 @@ namespace revit_mcp_plugin.UI
         {
             bool dark = IsDark;
             window.Resources.MergedDictionaries.Add(CreatePalette(dark));
-            window.Resources.MergedDictionaries.Add(new ResourceDictionary
-            {
-                Source = new Uri(Component + "AzaTheme.xaml", UriKind.Relative)
-            });
+
+            // Setting ResourceDictionary.Source to this address can leave the dictionary without the styles.
+            window.Resources.MergedDictionaries.Add(
+                (ResourceDictionary)Application.LoadComponent(new Uri(Component + "AzaTheme.xaml", UriKind.Relative)));
 
             window.SetResourceReference(Control.BackgroundProperty, "AzaBgAppBrush");
             window.SetResourceReference(Control.ForegroundProperty, "AzaTextBrush");
@@ -85,6 +85,8 @@ namespace revit_mcp_plugin.UI
             Token("AzaSecondaryPressedBrush", "#4A4A4A", "#D4D4D4");
             Token("AzaGhostHoverBrush", "#0FFFFFFF", "#0F171717");
             Token("AzaGhostPressedBrush", "#1AFFFFFF", "#1A171717");
+            Token("AzaSwitchOffBrush", "#4A4A4A", "#D4D4D4");
+            Token("AzaSwitchKnobBrush", "#EDEDED", "#FFFFFF");
 
             palette["AzaWordmark"] = LoadImage(dark ? "wordmark-white.png" : "wordmark-black.png");
             return palette;
