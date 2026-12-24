@@ -204,6 +204,11 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "create_legend",
+      "description": "Criar legenda",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "set_view_properties",
       "description": "Alterar nome, escala, modelo, recorte e categorias visíveis de vistas",
       "assemblyPath": "RevitMCPCommandSet.dll"
@@ -224,8 +229,18 @@
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {
+      "commandName": "set_sheet_collections",
+      "description": "Organizar coleções de folhas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
       "commandName": "place_views_on_sheet",
       "description": "Colocar vistas e tabelas em pranchas",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "align_views_on_sheets",
+      "description": "Alinhar vistas entre folhas",
       "assemblyPath": "RevitMCPCommandSet.dll"
     },
     {

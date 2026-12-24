@@ -12,6 +12,7 @@ export function registerCreateSheetsTool(server: McpServer) {
           z.object({
             number: z.string().optional().describe("Must be unique. Revit continues the last number if omitted"),
             name: z.string().optional(),
+            collection: z.string().optional().describe("Name or id of an existing sheet collection (Revit 2025+). Create it with set_sheet_collections"),
             titleBlockTypeId: z
               .number()
               .int()

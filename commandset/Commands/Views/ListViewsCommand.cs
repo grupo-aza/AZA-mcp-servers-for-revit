@@ -135,14 +135,7 @@ namespace RevitMCPCommandSet.Commands.Views
         }
 
         /// <summary>Sheets in different collections can have the same number, so the number alone doesn't identify one.</summary>
-        private static string CollectionName(ViewSheet sheet)
-        {
-#if REVIT2025_OR_GREATER
-            return sheet.Document.GetElement(sheet.SheetCollectionId)?.Name;
-#else
-            return null;
-#endif
-        }
+        private static string CollectionName(ViewSheet sheet) => SheetCollections.NameFor(sheet);
 
         private static Dictionary<ElementId, List<object>> SheetsByView(Document doc) =>
             All<Viewport>(doc).Select(p => new { View = p.ViewId, Sheet = p.SheetId })
