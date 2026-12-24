@@ -23,7 +23,11 @@ import { registerCreateTextNotesTool } from "./create_text_notes.js";
 import { registerCreateViewsTool } from "./create_views.js";
 import { registerDeleteElementTool } from "./delete_element.js";
 import { registerDimensionGridsTool } from "./dimension_grids.js";
+import { registerExportDwgTool } from "./export_dwg.js";
+import { registerExportIfcTool } from "./export_ifc.js";
+import { registerExportPdfTool } from "./export_pdf.js";
 import { registerExportRoomDataTool } from "./export_room_data.js";
+import { registerExportSchedulesTool } from "./export_schedules.js";
 import { registerGetApiHelpTool } from "./get_api_help.js";
 import { registerGetAvailableFamilyTypesTool } from "./get_available_family_types.js";
 import { registerGetConnectorsTool } from "./get_connectors.js";
@@ -35,12 +39,16 @@ import { registerGetScheduleDataTool } from "./get_schedule_data.js";
 import { registerGetSelectedElementsTool } from "./get_selected_elements.js";
 import { registerGetViewImageTool } from "./get_view_image.js";
 import { registerJoinElementsTool } from "./join_elements.js";
+import { registerLinkFilesTool } from "./link_files.js";
 import { registerListAnnotationTypesTool } from "./list_annotation_types.js";
 import { registerListSchedulesTool } from "./list_schedules.js";
 import { registerListViewsTool } from "./list_views.js";
+import { registerLoadFamiliesTool } from "./load_families.js";
 import { registerOperateElementTool } from "./operate_element.js";
 import { registerPlaceViewsOnSheetTool } from "./place_views_on_sheet.js";
 import { registerQueryStoredDataTool } from "./query_stored_data.js";
+import { registerSaveModelTool } from "./save_model.js";
+import { registerSaveModelCopyTool } from "./save_model_copy.js";
 import { registerSayHelloTool } from "./say_hello.js";
 import { registerSendCodeToRevitTool } from "./send_code_to_revit.js";
 import { registerSetElementParametersTool } from "./set_element_parameters.js";
@@ -79,7 +87,11 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerCreateViewsTool,
   registerDeleteElementTool,
   registerDimensionGridsTool,
+  registerExportDwgTool,
+  registerExportIfcTool,
+  registerExportPdfTool,
   registerExportRoomDataTool,
+  registerExportSchedulesTool,
   registerGetApiHelpTool,
   registerGetAvailableFamilyTypesTool,
   registerGetConnectorsTool,
@@ -91,12 +103,16 @@ export const toolRegistrations: ((server: McpServer) => void)[] = [
   registerGetSelectedElementsTool,
   registerGetViewImageTool,
   registerJoinElementsTool,
+  registerLinkFilesTool,
   registerListAnnotationTypesTool,
   registerListSchedulesTool,
   registerListViewsTool,
+  registerLoadFamiliesTool,
   registerOperateElementTool,
   registerPlaceViewsOnSheetTool,
   registerQueryStoredDataTool,
+  registerSaveModelCopyTool,
+  registerSaveModelTool,
   registerSayHelloTool,
   registerSendCodeToRevitTool,
   registerSetElementParametersTool,
@@ -132,6 +148,8 @@ export const rehearsableTools = new Set<(server: McpServer) => void>([
   registerDeleteElementTool,
   registerDimensionGridsTool,
   registerJoinElementsTool,
+  registerLinkFilesTool,
+  registerLoadFamiliesTool,
   registerOperateElementTool,
   registerPlaceViewsOnSheetTool,
   registerSendCodeToRevitTool,

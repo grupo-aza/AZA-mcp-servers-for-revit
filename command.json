@@ -247,6 +247,46 @@
       "commandName": "create_filled_regions",
       "description": "Desenhar regiões preenchidas (hachuras)",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_pdf",
+      "description": "Exportar pranchas e vistas em PDF (Revit 2022 ou mais novo)",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_dwg",
+      "description": "Exportar pranchas e vistas em DWG",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_ifc",
+      "description": "Exportar o modelo em IFC",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_schedules",
+      "description": "Exportar tabelas em CSV, para abrir no Excel",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "save_model",
+      "description": "Salvar o modelo",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "save_model_copy",
+      "description": "Salvar uma cópia do modelo",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "load_families",
+      "description": "Carregar famílias no projeto",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "link_files",
+      "description": "Vincular arquivos RVT, IFC e DWG",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

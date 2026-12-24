@@ -1,6 +1,8 @@
 import * as net from "net";
 import { isDryRun } from "./dryRun.js";
 
+const DEFAULT_TIMEOUT_MINUTES = 2;
+
 interface PendingRequest {
   resolve: (result: any) => void;
   reject: (error: Error) => void;
@@ -149,9 +151,13 @@ export class RevitClientConnection {
     this.pendingRequests.clear();
   }
 
-  public async sendCommand(command: string, params: any = {}): Promise<any> {
+  public async sendCommand(
+    command: string,
+    params: any = {},
+    timeoutMinutes = DEFAULT_TIMEOUT_MINUTES
+  ): Promise<any> {
     const dryRun = isDryRun();
-    const result = await this.send(dryRun ? `dry_run:${command}` : command, params);
+    const result = await this.send(dryRun ? `dry_run:${command}` : command, params, timeoutMinutes);
     if (dryRun && result?.modelChanges?.dryRun !== true) {
       throw new Error(
         "Revit didn't confirm that this was only a rehearsal. Ask the user to check the model and press Ctrl+Z if anything changed."
@@ -160,7 +166,7 @@ export class RevitClientConnection {
     return result;
   }
 
-  private send(command: string, params: any): Promise<any> {
+  private send(command: string, params: any, timeoutMinutes: number): Promise<any> {
     return new Promise((resolve, reject) => {
       // 生成请求ID
       const requestId = this.generateRequestId();
@@ -185,11 +191,11 @@ export class RevitClientConnection {
           if (this.pendingRequests.delete(requestId)) {
             reject(
               new Error(
-                `Command timed out after 2 minutes: ${command}. Revit may still be running it, so don't repeat it yet: call get_revit_status to see whether it is running or a dialog is open.`
+                `Command timed out after ${timeoutMinutes} minutes: ${command}. Revit may still be running it, so don't repeat it yet: call get_revit_status to see whether it is running or a dialog is open.`
               )
             );
           }
-        }, 120000); // 2分钟超时
+        }, timeoutMinutes * 60_000);
 
         this.pendingRequests.set(requestId, { resolve, reject, timer });
 

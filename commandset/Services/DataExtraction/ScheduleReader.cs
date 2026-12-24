@@ -25,5 +25,18 @@ namespace RevitMCPCommandSet.Services.DataExtraction
                 .Where(f => !f.IsHidden)
                 .ToList();
         }
+
+        /// <summary>Brings the rows up to date with the model. False when Revit can't do it right now.</summary>
+        public static bool TryRefresh(ViewSchedule schedule)
+        {
+            try
+            {
+                return schedule.RefreshData();
+            }
+            catch (Autodesk.Revit.Exceptions.InvalidOperationException)
+            {
+                return false;
+            }
+        }
     }
 }
